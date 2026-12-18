@@ -14,7 +14,7 @@ Encoding (matches libretune-core / constant_update.rs):
 """
 import json, struct, shutil, sys, datetime, os
 
-TUNE_PATH = "/home/psheer/efi/cherokee-tune.json"
+TUNE_PATH = "cherokee-tune.json"
 INI_CONST_PATH = "/tmp/ini_constants.json"
 INI_PATH = "/root/LibreTuneProjects/cherokee/projectCfg/definition.ini"
 
