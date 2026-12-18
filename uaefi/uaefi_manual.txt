@@ -1,0 +1,1765 @@
+                                                                                          UAEFI
+
+
+
+
+                                                 ULTRA AFFORDABLE EFI
+
+
+
+                                                      Universal
+                                                            Item no. 5310
+
+
+
+
+                                                             Manual
+ Fully programmable engine control unit for conversions and motorsport, with Molex Mini-
+                                                         Fit Jr. connectors
+
+
+
+Date: November 2026
+Applies to the uaEFI with Mini-Fit Jr. connectors and rusEFI firmware release_20260812.
+
+
+
+
+Manual · Universal E2 · November 2026                                                        1
+                                                        UAEFI
+
+
+
+
+        Contents
+About this manual
+
+1 Safety and legal notes
+    1.1 Intended use
+    1.2 Safety instructions
+    1.3 Liability
+    1.4 Open-source hardware and firmware
+
+2 Product overview
+    2.1 Concept
+    2.2 Scope of delivery
+    2.3 Connectors and connections
+    2.4 Technical data
+
+3 Connections and functions
+    3.1 Supply, ground and main relay
+    3.2 Crankshaft and camshaft sensors
+    3.3 Injection
+    3.4 Ignition
+    3.5 Temperature sensors
+    3.6 Throttle, accelerator pedal and drive-by-wire
+    3.7 Wideband lambda control
+    3.8 Manifold pressure and other pressure sensors
+    3.9 Knock sensor
+    3.10 Switched outputs
+    3.11 Digital inputs and vehicle speed
+    3.12 CAN bus
+    3.13 USB and microSD card
+    3.14 LEDs on the uaEFI
+
+4 Wiring harness and installation
+    4.1 Connectors, terminals and wires
+    4.2 Mounting location
+    4.3 Ground and wire routing
+    4.4 Before switching on for the first time
+
+5 Software
+    5.1 Overview
+    5.2 Installing TunerStudio and creating a project
+    5.3 Basic operation of TunerStudio
+    5.4 Updating the firmware
+
+6 TunerStudio menus
+    6.1 Menu “Setup”
+    6.2 Menu “Fuel”
+    6.3 Menu “Ignition”
+    6.4 Menu “Cranking”
+    6.5 Menu “Idle”
+    6.6 Menu “Advanced”
+    6.7 Menu “Sensors”
+    6.8 Menu “CAN-bus”
+    6.9 Menu “Controller”
+    6.10 Live data and gauges
+
+
+
+
+Manual · Universal E2 · November 2026                     2
+                                                       UAEFI
+
+
+
+7 Tuning basics
+    7.1 Order
+    7.2 Checking ignition timing with a timing light
+    7.3 Tuning the VE table
+    7.4 Data logging
+
+8 Diagnostics and troubleshooting
+    8.1 Procedure
+    8.2 Troubleshooting table
+    8.3 Back to a saved state
+
+9 Maintenance, warranty, support
+Appendix A – Pinout of the uaEFI module
+Appendix B – Glossary
+Appendix C – Changes to this manual
+
+
+
+
+Manual · Universal E2 · November 2026                     3
+                                                                                                                                UAEFI
+
+
+
+
+         About this manual
+
+This manual describes the uaEFI from k-data (item no. 5310): a fully programmable engine control unit with five Molex Mini-
+Fit Jr. connectors for engine conversions, custom builds and motorsport. It is intended for workshops, tuners and
+experienced private users who build or adapt a wiring harness themselves.
+
+Unlike the PECU plug & play ECUs, the uaEFI does not plug into an existing harness. You decide which sensor and which
+actuator is connected to which pin and enter this assignment in TunerStudio. For every function this manual shows which
+pins are intended for it and what to watch out for when connecting it.
+
+If you are putting the uaEFI into operation for the first time, start with the separate document “uaEFI Getting Started”. It
+guides you in twelve steps to the first start and refers to the chapters of this manual for details.
+
+Structure of the manual
+
+ Chapter                                                            Content
+
+ 1                                                                  Safety and legal notes
+
+ 2                                                                  Product overview, scope of delivery, connectors, technical data
+
+ 3                                                                  Connections and functions: every function with pin, signal and
+                                                                    setting
+
+ 4                                                                  Wiring harness and installation
+
+ 5                                                                  Software: TunerStudio, rusEFI Console, firmware
+
+ 6                                                                  TunerStudio menus item by item
+
+ 7                                                                  Tuning basics
+
+ 8                                                                  Diagnostics and troubleshooting
+
+ 9                                                                  Maintenance, warranty, support
+
+ Appendix                                                           uaEFI pinout, glossary, changes
+
+Conventions
+
+      Menu paths in TunerStudio are written as Fuel › Injector Setup › Injection configuration.
+      Settings in dialogs are written in italics, e.g. Trigger Angle Advance.
+      uaEFI pins are written in square brackets: connector letter and pin number, e.g. [D9] for pin 9 in connector D.
+
+Structure of each section: A box first gives the essentials: what the function does and how the uaEFI is set from the
+factory. Connection and settings follow, technical details come last.
+
+     Note: The menu names correspond to rusEFI firmware release_20260812, which the uaEFI is delivered with. Other
+     versions may name some items differently or show them elsewhere. The TunerStudio search finds every setting by its
+     name.
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                                 4
+                                                                                                                         UAEFI
+
+
+
+
+        1 Safety and legal notes
+
+1.1 Intended use
+The uaEFI is a fully programmable engine control unit for motorsport, test vehicles and use off public roads. It is
+connected through a wiring harness that the user builds or adapts.
+
+Operation on public roads is only permitted if the vehicle with the uaEFI complies with the applicable regulations
+(emissions, noise, EMC, type approval). The operator is responsible for this.
+
+
+1.2 Safety instructions
+
+   Warning: Wrong wiring or wrong settings can destroy the ECU, sensors, ignition coils and the engine within a short
+   time. Check every connection before switching on for the first time and every change with wideband lambda and data
+   logging.
+
+    Disconnect the battery before any work on the wiring harness. Never plug or unplug the uaEFI connectors with the
+    ignition on.
+    Avoid reverse polarity and short circuits: before switching on for the first time, measure supply and ground at the
+    connector housing with a multimeter before plugging in the uaEFI.
+    Protect every supply line in the harness with a suitable fuse.
+    Petrol is highly flammable. Ensure ventilation, no open flames and keep a fire extinguisher ready when testing the
+    injection system.
+    The ignition system produces life-threatening high voltage. Do not touch ignition leads and coils with the engine
+    running or during ignition tests.
+    Work with the engine running only outdoors or with exhaust extraction.
+    Tune at full load only on a dynamometer or a closed track.
+    Injectors and ignition coils are really driven during the bench test. Disconnect the fuel pump or remove the injectors for
+    testing.
+
+
+1.3 Liability
+The uaEFI is delivered without an engine-specific calibration. Pin assignment, settings and tuning are defined by the user.
+k-data accepts no liability for damage caused by wiring or settings made by the customer or third parties.
+
+
+1.4 Open-source hardware and firmware
+The uaEFI is an ECU of the open-source project rusEFI and runs the rusEFI firmware (GPL-3). Firmware, source code,
+schematics and documentation are freely available at rusefi.com.
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                         5
+                                                                                                                      UAEFI
+
+
+
+
+        2 Product overview
+
+2.1 Concept
+On a 100 × 100 mm board the uaEFI combines everything an engine with up to six cylinders needs: processor, drivers for
+injection and ignition, wideband lambda controller, MAP sensor, two H-bridges for an electronic throttle or stepper motor,
+CAN, USB and microSD card reader.
+
+All inputs and outputs are on five Molex Mini-Fit Jr. connectors (A to E) mounted directly on the module. You define in
+TunerStudio which function a pin takes over. Every function has an intended pin (chap. 3); many pins can also take over
+other tasks.
+
+The uaEFI is the same module that k-data uses in the PECU plug & play ECUs. There it sits on a carrier board with the vehicle
+connector; here it is connected directly to the wiring harness.
+
+
+2.2 Scope of delivery
+    uaEFI module with five Molex Mini-Fit Jr. connectors (A to E), programmed and tested, with MAP sensor
+    3D-printed enclosure
+    Connector set for the wiring harness: mating connectors A to E with crimp terminals (chap. 4.1)
+    microSD card for data logging, already inserted in the slot
+    rusEFI firmware release_20260812, installed
+
+The Bosch LSU 4.9 wideband lambda sensor with weld nut, sensors and cable sets are available as accessories. The USB
+cable is not included.
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                     6
+                                                                                                                                      UAEFI
+
+
+
+2.3 Connectors and connections
+
+
+
+
+ Position of connectors A to E (yellow frames) on the uaEFI, top view, illustration similar. Letter and pin numbers are printed on the board
+                                                          next to each connector.
+
+                                                                                                           Mating connector (Molex
+ Connector                              Pins                           Function
+                                                                                                           Mini-Fit Jr.)
+
+ A                                      8                              Supply, ground, H-bridges           39012080 or 39012085
+                                                                       (throttle, stepper motor)
+
+ B                                      18                             Injection 1–6, ignition 1–6,        39012180 or 39012185
+                                                                       switched outputs, main relay,
+                                                                       fan, fuel pump
+
+ C                                      20                             Crank and cam sensors,              39012200 or 39012205
+                                                                       TPS2/PPS2, AUX inputs, sensor
+                                                                       supply
+
+ D                                      16                             Main sensors (MAP, TPS1, PPS1,      39012160 or 39012165
+                                                                       CLT, IAT), knock sensor, flex
+                                                                       fuel, buttons, CAN, sensor
+                                                                       supply
+
+ E                                      6                              Bosch LSU 4.9 wideband              39012060 or 39012065
+                                                                       lambda sensor
+
+ USB                                    –                              USB-C: TunerStudio, rusEFI          –
+                                                                       Console, firmware update
+
+ microSD                                –                              Slot for data logging               –
+
+The pinout of all connectors is given in chap. 3 with each function and in full in appendix A.
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                                     7
+                                                                                                         UAEFI
+
+
+
+2.4 Technical data
+
+ Feature                                Value
+
+ Operating voltage                      9–16 V (12 V electrical system)
+
+ Platform                               uaEFI (rusEFI), 32-bit microcontroller
+
+ Hardware revision                      E2 (printed on the board)
+
+ Dimensions                             100 × 100 mm (board), in a 3D-printed enclosure
+
+ Injection                              6 sequential outputs for high-impedance injectors, 2 more
+                                        switched outputs usable as injector 7/8
+
+ Ignition                               6 logic outputs for ignition coils with integrated driver;
+                                        conventional coils via external ignition drivers
+
+ Crankshaft / camshaft                  2 VR inputs (inductive sensors), 3 Hall inputs (12 V tolerant)
+
+ Analog inputs                          9 + 2: CLT, IAT, TPS 1/2, PPS 1/2, external MAP, 3 AUX, plus battery
+                                        voltage and ignition
+
+ Wideband lambda                        integrated controller for Bosch LSU 4.9
+
+ MAP sensor                             on the module, 20–400 kPa absolute (MPXH6400 curve), suitable
+                                        for turbo up to approx. 3 bar boost; additional input for an
+                                        external sensor
+
+ Barometric pressure                    digital ambient pressure sensor on the module
+
+ Knock sensor                           1 input, software knock detection
+
+ Switched outputs                       4 low-side outputs, 2 low-side outputs for relays, 2 H-bridges up
+                                        to 6 A (drive-by-wire, stepper motor or 2 switched outputs)
+
+ Digital inputs                         3 button inputs (12 V tolerant), 1 flex fuel input
+
+ Communication                          USB-C, CAN 500 kbit/s
+
+ Data logging                           microSD card (inserted on delivery)
+
+ Software                               TunerStudio MS (Lite free, Ultra recommended), rusEFI Console
+
+
+
+
+Manual · Universal E2 · November 2026                                                                       8
+                                                                                                                               UAEFI
+
+
+
+
+        3 Connections and functions
+
+Each section names the pins intended for a function and the TunerStudio setting that assigns the function to a pin. “Factory
+setting” means the default configuration of the rusEFI firmware for the uaEFI that the unit is delivered with. An engine-
+specific calibration is not included.
+
+   Important: A pin may be assigned to one function only. Controller › Full pinout in TunerStudio (chap. 6.9) shows
+   which function is currently on which pin.
+
+
+3.1 Supply, ground and main relay
+
+  Function: The uaEFI is supplied through the main relay, which it switches itself. It detects the ignition through a
+  separate input.
+  Factory setting: main relay at [B9].
+
+
+ Pin                                       Signal                                     Connection
+
+ [A8]                                      +12 V from main relay                      supply of the uaEFI, through a fuse from
+                                                                                      the main relay’s switched contact
+
+ [A7]                                      Ignition (terminal 15)                     +12 V from the ignition switch, switches
+                                                                                      the uaEFI on
+
+ [A3], [A4]                                Power ground                               both pins with short wires to the engine
+                                                                                      block or battery ground
+
+ [C8]                                      Power ground, shield                       shield of the sensor wires (chap. 4.3)
+
+ [B9]                                      Main relay                                 ground side of the relay coil; other coil side
+                                                                                      to permanent positive (terminal 30)
+                                                                                      through a fuse
+
+With the ignition on, the uaEFI switches the main relay on and supplies itself through it. Use the same relay to supply
+injectors, ignition coils and the loads on the switched outputs.
+
+[B9] and [B8] are weaker outputs for relay coils only. Never connect larger loads directly.
+
+TunerStudio: Setup › Outputs Main relay output.
+
+
+3.2 Crankshaft and camshaft sensors
+
+  Function: The crankshaft sensor provides engine speed and position, the camshaft sensor the stroke phase for
+  sequential injection and ignition and the camshaft position for VVT.
+  Factory setting: crankshaft at VR2 [C16]/[C17], camshaft at HALL1 [C5]; trigger wheel and cylinder count not yet set.
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                             9
+                                                                                                                             UAEFI
+
+
+
+ Pin                                         Input                                     Suitable for
+
+ [C16] / [C17]                               VR2+ / VR2−                               inductive sensors on trigger wheels with 12
+                                                                                       or more teeth (e.g. 60-2, 36-1); preferred
+                                                                                       crankshaft input
+
+ [C18] / [C19]                               VR1+ / VR1−                               inductive sensors on trigger wheels with
+                                                                                       few teeth (e.g. camshaft with one tooth,
+                                                                                       distributor)
+
+ [C5]                                        HALL1                                     Hall sensor, camshaft 1 from the factory
+
+ [C6]                                        HALL2                                     Hall sensor, e.g. camshaft 2
+
+ [C7]                                        HALL3                                     Hall sensor, vehicle speed from the factory
+                                                                                       (chap. 3.11)
+
+Connection
+
+    Inductive sensor (two wires): signal to VR+, second wire to VR−. If the speed drops out or jumps while cranking, swap
+    the two wires. Use shielded cable, shield only at the uaEFI on [C8] (chap. 4.3).
+    Hall sensor (three wires): supply depending on the sensor from +5 V ([C1], [C2]) or +12 V from the main relay, ground to
+    sensor ground ([C11] to [C13]), signal to a HALL input. The HALL inputs have a pull-up resistor (4.7 kΩ) and tolerate 12 V.
+
+Setting: Setup › Trigger: Trigger type (trigger wheel), Crank Sensor (Primary channel), under Cam Inputs the camshaft
+sensor input. Then set the offset Trigger Angle Advance with a timing light (chap. 7.2).
+
+
+3.3 Injection
+
+  Function: Six outputs drive high-impedance injectors sequentially, in groups or simultaneously.
+  Factory setting: outputs assigned to injectors 1–6; Injector flow and dead time must be adapted to your injectors.
+
+
+ Injector                        1             2                 3              4                 5                   6
+
+ Pin                             [B6]          [B5]              [B4]           [B3]              [B2]                [B1]
+
+
+   Caution: The order is reversed: injector 1 is on [B6], injector 6 on [B1].
+
+Each injector gets +12 V from the main relay (through a fuse); the second injector wire goes to the uaEFI, which switches to
+ground. Connect only high-impedance injectors (approx. 12–16 Ω) directly. Low-impedance injectors need ballast resistors
+or an external driver.
+
+The injector number is the cylinder number: enter the firing order under Firing order (chap. 6.1.1) and the firmware drives the
+injectors in the right order. For 7 and 8 cylinders the switched outputs [B17] and [B18] can be used as injector 7/8.
+
+Setting: Fuel › Injector Setup: Injection hardware (outputs), Injector flow, dead time (Injector deadtime), Mode
+(Sequential only with a camshaft signal).
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                             10
+                                                                                                                           UAEFI
+
+
+
+3.4 Ignition
+
+  Function: Six ignition outputs drive coils with an integrated driver (“smart coils”) directly; conventional coils via
+  external ignition drivers.
+  Factory setting: outputs assigned to coils 1–6, output as logic signal.
+
+ Ignition output                        1                   2              3         4              5              6
+
+ Pin                                    [B15]               [B14]          [B12]     [B11]          [B13]          [B10]
+
+Coils with integrated driver (three or four pins, e.g. VAG or Bosch pencil coils): supply +12 V from the main relay, ground
+to engine ground, control signal to the ignition output. If a coil expects an inverted signal, change Ignition Output Mode.
+
+Conventional coils (two pins, without own driver) need an external ignition driver driven by the logic signal.
+
+   Warning: Never connect a conventional coil to a logic output without a driver. The output will be destroyed.
+
+Wasted spark (double-spark coils) and distributor ignition with one coil are possible (Ignition mode).
+
+Setting: Ignition › Ignition hardware: Spark, Ignition mode, outputs, Ignition Output Mode; Ignition › Dwell for the dwell
+time of your coils.
+
+
+3.5 Temperature sensors
+
+  Function: Coolant temperature (CLT) and intake air temperature (IAT) with NTC sensors.
+  Factory setting: CLT at [D16], IAT at [D15], pull-up on the module, curve of a common NTC sensor.
+
+
+ Pin                                        Signal
+
+ [D16]                                      Coolant temperature (CLT)
+
+ [D15]                                      Intake air temperature (IAT)
+
+ [D11], [D12]                               Sensor ground
+
+The sensor is connected between the signal pin and sensor ground. Enter your sensor’s curve under Sensors › CLT sensor
+or IAT sensor with three points (temperature and resistance). With a cold engine both values must roughly match the
+ambient temperature.
+
+
+3.6 Throttle, accelerator pedal and drive-by-wire
+
+  Function: Throttle position sensor (TPS) for load and acceleration enrichment; with accelerator pedal sensor (PPS) and
+  the H-bridges an electronic throttle (drive-by-wire).
+  Factory setting: TPS1 at [D13], H-bridge 1 intended for the throttle; drive-by-wire is ready only after connection and
+  calibration.
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                        11
+                                                                                                                              UAEFI
+
+
+
+
+ Pin                                                            Signal
+
+ [D13]                                                          TPS1, throttle position sensor
+
+ [C14]                                                          TPS2, second track of the electronic throttle
+
+ [D6]                                                           PPS1, accelerator pedal track 1
+
+ [C4]                                                           PPS2, accelerator pedal track 2
+
+ [A1] / [A5]                                                    H-bridge 1 (DC1− / DC1+), throttle motor
+
+ [A2] / [A6]                                                    H-bridge 2 (DC2− / DC2+), second throttle, stepper motor or
+                                                                switched output
+
+ [C1], [C2], [D3], [D4]                                         +5 V sensor supply
+
+ [C11]–[C13], [D11], [D12]                                      Sensor ground
+
+Mechanical throttle: connect TPS1 only and calibrate under Sensors › TPS (chap. 6.7).
+
+Electronic throttle: both sensor tracks of the throttle to TPS1/TPS2, both tracks of the pedal to PPS1/PPS2, the throttle
+motor to H-bridge 1. Assign and calibrate the inputs under Sensors › TPS and Accelerator pedal, then set up function and
+control parameters under Advanced › Electronic Throttle Body actuator.
+
+   Warning: Enable drive-by-wire only once throttle and pedal are connected, calibrated and checked with the engine
+   off. A wrongly connected throttle can open unintentionally.
+
+Stepper motor for idle (four wires): both H-bridges, one coil per bridge (chap. 3.10).
+
+
+3.7 Wideband lambda control
+
+  Function: The controller on the uaEFI operates a Bosch LSU 4.9 wideband sensor and reports the lambda value to the
+  engine control.
+  Factory setting: controller set up, lambda value as Lambda 1; the sensor is connected to connector E.
+
+The uaEFI has its own controller for a Bosch LSU 4.9 at connector E. It heats the sensor, controls it and passes the lambda
+value to the engine control. An external lambda controller is not needed.
+
+ uaEFI pin                   Signal                             LSU pin               LSU 4.9 wire colour
+
+ [E1]                        Heater + 12 V                      4                     grey
+
+ [E2]                        RCal, trim resistor                5                     green
+
+ [E3]                        Heater −                           3                     white
+
+ [E4]                        Vs / Un                            6                     black
+
+ [E5]                        Ip, pump current                   1                     red
+
+ [E6]                        Vm, Vs/Ip                          2                     yellow
+
+The wire colours apply to the original Bosch LSU 4.9 with moulded cable. For extensions or third-party sensors check the
+assignment by LSU pin.
+
+    Weld in the sensor after the manifold pipes merge and at least 50 cm before the tailpipe, inclined at least 10° from
+    horizontal, connector up.
+    Install the sensor only once the cable is connected. A cold, unheated sensor in the exhaust is damaged by
+    condensation.
+    The controller starts heating only when the engine is running.
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                           12
+                                                                                                                            UAEFI
+
+
+
+The controller shows its status on its own LEDs (chap. 3.14). TunerStudio: Sensors › CAN O2 sensors, Sensors › rusEFI
+Wideband Tools (firmware update of the controller).
+
+
+3.8 Manifold pressure and other pressure sensors
+
+  Function: The MAP sensor measures manifold pressure for speed density load sensing and boost control. Three AUX
+  inputs take further 0–5 V sensors.
+  Factory setting: speed density load sensing; MAP input [D9] for an external sensor.
+
+MAP sensor on the module: run a hose from the intake manifold (after the throttle) to the pressure port of the sensor on
+the uaEFI, without kinks and as short as possible. Under Sensors › MAP sensor select the sensor on the module as input.
+
+External MAP sensor: signal to [D9], supply +5 V, ground to sensor ground. Enter type and curve under Sensors › MAP
+sensor.
+
+ Pin                                        Input                                  Typical use
+
+ [D9]                                       external MAP                           external manifold pressure sensor
+
+ [D1]                                       AUX1                                   oil pressure, second TPS channel, analog or
+                                                                                   digital input
+
+ [C3]                                       AUX2                                   oil pressure, boost before throttle, analog
+                                                                                   or digital input
+
+ [C15]                                      AUX3                                   fuel pressure, analog or digital input
+
+The AUX inputs measure 0–5 V and have a high-impedance pull-down (500 kΩ). Supply sensors from +5 V and sensor
+ground. Assignment under Sensors › Oil / Fuel / Turbo / Aux sensors.
+
+
+3.9 Knock sensor
+
+  Function: Detects knock with a structure-borne noise sensor and retards ignition timing.
+  Factory setting: software knock detection active, knock control not tuned.
+
+Connect the knock sensor (broadband, e.g. Bosch) between [D14] and sensor ground, shielded cable. Tune frequency,
+thresholds and retard under Ignition › Knock Control to the engine, ideally on a dynamometer.
+
+
+3.10 Switched outputs
+
+  Function: Low-side outputs switch relays, solenoid valves and PWM valves to ground, e.g. fuel pump, fan, idle valve,
+  VVT, boost control.
+  Factory setting: fuel pump at [B16], fan at [B8], main relay at [B9].
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                         13
+                                                                                                                                 UAEFI
+
+
+
+ Pin                                             Output                                     Factory / typical use
+
+ [B16]                                           LS4                                        fuel pump relay
+
+ [B8]                                            LS_HOT2 (relays only)                      fan relay
+
+ [B9]                                            LS_HOT1 (relays only)                      main relay
+
+ [B7]                                            LS1                                        VVT 1, PWM valve
+
+ [B18]                                           LS2                                        VVT 2, idle valve, injector 8
+
+ [B17]                                           LS3                                        boost valve, injector 7
+
+ [A1]/[A5], [A2]/[A6]                            H-bridge 1 and 2                           drive-by-wire, stepper motor, two-coil idle
+                                                                                            valve or switched output
+
+The load gets +12 V from the main relay (through a fuse) and is switched to ground through the output. Always run the fuel
+pump and fan through a relay.
+
+Setting: fuel pump under Setup › Outputs, fan under Setup › Cooling Fans, idle valve under Idle › Idle hardware, VVT
+under Advanced › VVT outputs and PID, boost under Advanced › Boost Control, free PWM and switched outputs under
+Advanced › Generic PWM.
+
+
+3.11 Digital inputs and vehicle speed
+
+  Function: Button and switch inputs for A/C request, launch control, map switching etc.; inputs for flex fuel sensor and
+  vehicle speed.
+  Factory setting: vehicle speed at [C7]; [D10] is intended for the A/C request.
+
+
+ Pin              Input                 Signal
+
+ [D2]             BUTTON1               active at +12 V (pull-down 10 kΩ), 12 V tolerant
+
+ [D10]            BUTTON2               like BUTTON1, intended for the A/C request
+
+ [C9]             BUTTON3               like BUTTON1
+
+ [D5]             FLEX                  flex fuel sensor (ethanol content), pull-up 10 kΩ
+
+ [C7]             HALL3                 vehicle speed signal, pull-up 4.7 kΩ
+
+A switch connects the input to +12 V from the main relay. Assign the function in the respective setting, e.g. Setup › Air
+Conditioning, Advanced › Launch Control. Set the vehicle speed under Sensors › Vehicle speed sensor (pulses per
+revolution, gear ratio, tyre circumference); alternatively it comes via CAN.
+
+
+3.12 CAN bus
+
+  Function: Data exchange with displays, data loggers, expansion modules and vehicle ECUs.
+  Factory setting: CAN 1 at [D7]/[D8], 500 kbit/s.
+
+
+ Pin                                                   Signal
+
+ [D7]                                                  CAN High
+
+ [D8]                                                  CAN Low
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                               14
+                                                                                                                     UAEFI
+
+
+
+Twist the wires. A CAN bus needs a 120 Ω termination resistor at both ends; with the ignition off about 60 Ω must be
+measured between CAN High and CAN Low. What the uaEFI sends (e.g. messages for an instrument cluster or the rusEFI
+data stream) and receives is set in the CAN-bus menu (chap. 6.8).
+
+
+3.13 USB and microSD card
+
+  Function: USB-C connects the uaEFI to TunerStudio and the rusEFI Console. The microSD card records measurement
+  data.
+  Factory setting: logging to the microSD card enabled, card inserted.
+
+A USB-C cable to the laptop is enough for the connection; the uaEFI is powered from USB, so settings are possible without
+the vehicle supply. For driving, route the USB plug with strain relief or unplug it.
+
+Set up logging to the microSD card under Controller › SD Card Logger (chap. 6.9). The files can be analysed with
+MegaLogViewer.
+
+
+3.14 LEDs on the uaEFI
+
+  Function: 23 LEDs show supply, speed signals, wideband lambda controller, processor and outputs.
+  Factory setting: always active.
+
+The LEDs are visible once the lid is removed. They help with troubleshooting. The numbers in the pictures belong to the
+tables next to them. When switching on, LEDs 11 to 14 light up briefly together (self-test).
+
+
+
+
+                                                    2
+
+                                                                                               3
+
+
+
+
+                                                                                4
+
+
+
+                                              1
+
+
+
+
+                                        Position of the LED groups on the uaEFI module (top view)
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                     15
+                                                                                                                                 UAEFI
+
+
+
+                                                    1 Supply
+
+                                            1            No.      Colour           Meaning
+                                            2                 1                    on: 12 V supply present
+
+                                                           2                       on: ignition on
+
+                                            3              3                       on: 5 V supply OK
+
+                                                           4                       on: 5 V sensor supply OK
+         4
+
+
+
+
+                                                    2 Speed signals
+
+                                                5       No.       Colour   Meaning
+
+                                                          5                input VR1 (C18/C19). Not used from the factory; for
+                                                                           trigger wheels with few teeth.
+
+                                                          6                input VR2 (C17). From the factory the crankshaft sensor:
+                                                                           flickers while cranking and with the engine running.
+               6
+
+
+
+
+                                                    3 Wideband lambda controller
+
+                                                        No.       Colour   Meaning
+
+                                                          7                on: sensor heater is driven, brightness depends on
+                                                                           heater power
+
+                                                          8                flashing fast: sensor heating up · flashing slowly:
+     7                                                                     control active · off: error, see 9
+
+                                                          9                flashes in groups: error code of the lambda controller,
+                                                                           count the flashes
+
+                                                         10                on: supply of the lambda controller OK
+                                        8
+
+                                        9
+
+
+     10
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                              16
+                                                                                                                                UAEFI
+
+
+
+                                                    4 Processor and outputs
+
+                                                         No.    Colour     Meaning
+           22                           23
+                                                           11              on or long flashes: serious firmware error, read out with
+           20                           21                                 TunerStudio
+
+           18                           19                 12              on while cranking, flashes with the engine running
+
+              16                        17                 13              always flashes (heartbeat) · faster when connected to
+                                                                           TunerStudio
+              11                                          14               flashing: error in the speed signal · steady: after an
+                                                                           unexpected restart, error report on the microSD card
+              12
+                                                           15              on: 3.3 V processor supply OK
+              13
+                                                          16               ignition output 1 (B15) driven
+              14
+                                                           17              ignition output 2 (B14) driven
+
+                                                          18               ignition output 3 (B12) driven
+
+                                                          19               ignition output 4 (B11) driven
+
+                                                          20               ignition output 5 (B13) driven
+              15
+                                                           21              ignition output 6 (B10) driven
+
+                                                          22               output B9 driven (main relay at the factory)
+
+                                                          23               output B8 driven (fan at the factory)
+
+
+
+
+   Note: The output LEDs only show that the processor drives the output, not that current actually flows. An LED that
+   lights while the function is missing points to the wiring, a fuse or the load.
+
+Quick check with the LEDs
+
+ Observation                                                    Meaning
+
+ 1 or 2 off with ignition on                                    no supply or no ignition signal: check fuses, main relay, connector
+
+ 6 does not flicker while cranking                              no signal from the crankshaft sensor: check sensor, wiring,
+                                                                connector
+
+ 11 on                                                          firmware reports a serious error: read the error message with
+                                                                TunerStudio
+
+ 14 flashing                                                    speed signal disturbed: check sensor, gap, wiring and shielding
+
+ 8 still flashing fast after minutes                            sensor does not get warm: check heater, sensor, connector E
+
+ 9 flashing                                                     lambda controller reports an error: check sensor and wiring
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                               17
+                                                                                                                       UAEFI
+
+
+
+
+        4 Wiring harness and installation
+
+4.1 Connectors, terminals and wires
+The mating connectors A to E and the crimp terminals are supplied with the uaEFI (Molex Mini-Fit Jr., types in chap. 2.3). Use
+a crimp tool suitable for Mini-Fit Jr. The pin numbers are moulded on the housing; compare the number with your pin plan
+before inserting each terminal.
+
+ Wire                                                                                             Cross-section
+
+ Sensors, trigger, signals, CAN                                                                   0.35–0.5 mm²
+
+ Injectors, ignition signals, switched outputs                                                    0.5–0.75 mm²
+
+ Supply [A7]/[A8], ground [A3]/[A4], H-bridges                                                    0.75–1.0 mm²
+
+    Make sure terminals latch completely; a light pull on the wire must not release the terminal.
+    Close unused cavities with blind plugs if the connector is exposed to moisture.
+    Route wires at each connector with strain relief and without kinks.
+
+
+4.2 Mounting location
+    Dry and protected, preferably in the cabin or in a closed ECU box. The 3D-printed enclosure is not waterproof and not
+    designed for high temperatures.
+    Away from manifold, turbocharger, ignition coils and ignition leads.
+    Mount the enclosure with low vibration.
+    Connectors pointing down or sideways where possible, so that no water runs along the wires into the connectors.
+    Keep the USB-C port and the microSD card accessible.
+
+
+4.3 Ground and wire routing
+    Run power ground [A3] and [A4] with short wires directly to the engine block or battery negative. Ground ignition coils
+    and fuel pump separately to engine or body.
+    Always connect sensors to sensor ground ([C11]–[C13], [D11], [D12]), never to body ground. Otherwise ground offsets
+    distort the readings.
+    Use shielded cable for crankshaft and knock sensors; connect the shield only at the uaEFI on [C8] and leave it open at
+    the sensor.
+    Supply loads (injectors, solenoid valves, relays) with +12 V from the main relay and switch them to ground through the
+    uaEFI.
+    Fuse every +12 V line: uaEFI supply, injectors, ignition coils, fuel pump and fan each through its own fuse.
+    Do not route signal wires right next to ignition leads and coil wires.
+
+
+4.4 Before switching on for the first time
+  1. Harness complete, but without the uaEFI plugged in: connect the battery.
+  2. Measure at mating connector A: [A3]/[A4] to battery negative 0 Ω; +12 V at [A7] with ignition on.
+  3. Check that +12 V is not present on any sensor pin in connectors C and D.
+ 4. Ignition off, disconnect the battery, plug in and lock connectors A to E.
+  5. Connect the battery, ignition on. LEDs 1 to 4 on the uaEFI must light (chap. 3.14), the main relay must click.
+ 6. Only then connect TunerStudio and make the settings (Getting Started or chap. 5 and 6).
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                     18
+                                                                                                                               UAEFI
+
+
+
+
+        5 Software
+
+5.1 Overview
+
+ Program                                    Purpose                                       Source
+
+ TunerStudio MS                             configuration, tuning, gauges, data logging   tunerstudio.com; Lite free, Ultra (paid)
+                                                                                          recommended for VE analysis, autotune
+                                                                                          and map tools
+
+ rusEFI Console                             firmware update, diagnostics, Lua console     in the rusEFI bundle for the uaEFI
+                                                                                          (rusefi.com)
+
+ MegaLogViewer                              analysis of data logs                         tunerstudio.com (HD version
+                                                                                          recommended)
+
+
+5.2 Installing TunerStudio and creating a project
+  1. Download TunerStudio MS from tunerstudio.com and install it.
+  2. Connect the uaEFI via USB-C. No driver is needed on Windows 10/11.
+  3. In TunerStudio, File › New Project.
+ 4. Enter a project name, e.g. “uaEFI Golf 2 16V”.
+  5. Under Firmware, click Detect. TunerStudio reads the firmware signature and loads the matching definition file (.ini).
+     Without internet: Other / Browse and select the .ini file from the drive that the uaEFI presents to the PC.
+ 6. Connection: select the port (COM port or /dev/tty…) or use Detect. The baud rate does not matter with USB.
+  7. Create the project. TunerStudio connects and reads the settings from the uaEFI.
+ 8. Make a backup of the delivery state straight away: File › Save Tune As… (file extension .msq).
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                                19
+                                                                                                                                  UAEFI
+
+
+
+
+   Tip: Create a separate project for each vehicle and save a new .msq with the date in its name before every larger
+   change.
+
+
+5.3 Basic operation of TunerStudio
+
+ Function                                                      Operation
+
+ Change values                                                 Click the field, enter the value, Enter. Changes take effect
+                                                               immediately in the working memory of the uaEFI.
+
+ Save permanently (“Burn”)                                     Burn button in the dialog or Ctrl+B. Without Burn, changes are
+                                                               lost when switching off.
+
+ Edit tables                                                   Select an area, then + / − (step), Shift+/− (large step), = (set
+                                                               value), * (percent), H/V (interpolate), S (smooth).
+
+ Current operating point                                       The crosshair cursor in tables shows where the engine is currently
+                                                               running.
+
+ Gauges                                                        Main screen with round gauges; right-click a gauge to choose
+                                                               another reading.
+
+ Data logging                                                  Data Logging › Start Logging (F2), stop with F3.
+
+ Compare tunes                                                 File › Compare Tune (TunerStudio Ultra: differences between
+                                                               two .msq files).
+
+ Work offline                                                  Open the project without the uaEFI, save changes, transfer them
+                                                               later.
+
+
+5.4 Updating the firmware
+The uaEFI firmware is updated with the rusEFI Console.
+
+  1. Close TunerStudio (the USB port may only be used by one program).
+  2. Save the current calibration as .msq.
+  3. Use the rusEFI bundle for uaEFI. This manual applies to release_20260812, which k-data delivers. Newer versions are
+     possible but may change menus and settings.
+ 4. Unpack the bundle, start rusefi_console , connect the uaEFI via USB.
+  5. Select Update Firmware and follow the instructions. The uaEFI restarts afterwards.
+ 6. Open TunerStudio. If TunerStudio reports a new firmware signature, accept the new .ini and load the saved .msq with
+    File › Open Tune, then Burn.
+
+
+   Warning: Do not disconnect USB or interrupt the power supply during the update.
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                               20
+                                                                                                                              UAEFI
+
+
+
+
+        6 TunerStudio menus
+
+This chapter describes the most important menus. Settings that assign a function to a pin are marked [pin]. They must
+match your wiring harness (chap. 3); Controller › Full pinout shows the current assignment of all pins.
+
+
+6.1 Menu “Setup”
+
+6.1.1 Vehicle Information
+ Setting                                                       Meaning
+
+ Number of cylinders                                           number of cylinders
+
+ Displacement                                                  displacement in litres; used for the fuel calculation
+
+ Firing order                                                  firing order of the engine. Injector and ignition output 1 belong to
+                                                               cylinder 1 and so on (chap. 3.3, 3.4).
+
+ Fuel strategy                                                 load detection: Speed Density, Alpha-N or MAF
+
+ Tuning View                                                   shows or hides expert menus
+
+ Lambda display                                                display in lambda or AFR
+
+ Engine Make / Engine Code / VIN                               documentation, stored in logs
+
+
+6.1.2 Limits and protection
+    Limits and fallbacks: rev limiter. Choose Cut fuel on RPM limit / Cut spark on RPM limit, set RPM hard limit, RPM limit
+    hysteresis (re-enable). Optionally Use Engine Temperature RPM limit curve for a lower limit with a cold engine. Boost
+    cut pressure is also set here.
+    Low/High oil pressure protection: shutdown on missing oil pressure (requires an oil pressure sensor).
+    Lambda protection: power limitation with a lean mixture under load.
+    Misfire Detection: misfire detection.
+
+6.1.3 Trigger
+ Setting                                                       Meaning
+
+ Trigger type                                                  type of trigger wheel, e.g. 60-2, 36-1 or an engine-specific pattern
+
+ Trigger Angle Advance                                         offset between trigger wheel and TDC of cylinder 1. Checked with
+                                                               the timing light (chap. 7.2).
+
+ Crank Sensor / Cam Sensor (Primary channel)                   input of the crankshaft sensor [pin]
+
+ Primary Edge                                                  evaluated edge; only change in case of sync problems
+
+ Cam Inputs: Cam mode, Cam sensor bank 1 intake, VVT offset    camshaft sensor for sequential injection and VVT [pin]
+
+
+6.1.4 Check Engine Settings
+Output [pin] and conditions of the check engine light.
+
+6.1.5 Battery and alternator, Ignition key input Settings
+Voltage measurement and ignition detection; set correctly for the uaEFI from the factory.
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                            21
+                                                                                                                              UAEFI
+
+
+
+6.1.6 Outputs, Cooling Fans, Air Conditioning
+ Dialog                                                         Important settings
+
+ Outputs                                                        main relay, fuel pump, rev counter output [pin]; Fuel pump prime
+                                                                duration = pump run time after ignition on (default 3–4 s)
+
+ Cooling Fans                                                   output [pin], On temperature / Off temperature of the electric
+                                                                fan, Disable when engine stopped, Idle adder (idle increase with
+                                                                fan on)
+
+ Air Conditioning                                               A/C request input and compressor relay output [pin], enable, cut-
+                                                                off at full load and high rpm
+
+
+6.2 Menu “Fuel”
+
+6.2.1 Injector Setup
+Injection configuration
+
+ Setting                                                        Meaning
+
+ Injection                                                      injection on/off (switch off for ignition tests)
+
+ Mode                                                           Sequential (with camshaft signal), Batch, Simultaneous
+
+ Injection timing control mode                                  end of injection relative to TDC
+
+ Injector flow                                                  injector flow in cc/min at reference pressure. Must match the
+                                                                fitted injector.
+
+ Fuel rail pressure sensor / Injector flow compensation mode    fuel pressure compensation. Regulator referenced to the
+                                                                manifold: pressure referenced to the manifold; without manifold
+                                                                reference (returnless): “Fixed rail pressure”. Requires a restart.
+
+ Injector reference pressure                                    pressure at which Injector flow applies (usually 3 bar)
+
+ Stoichiometric ratio                                           14.7 for petrol, 9.0 for E85 (automatic with flex fuel)
+
+Injector deadtime (BatV vs fuel pressure): opening delay of the injector over battery voltage. Important for idle and part
+load; take the values from the injector data sheet.
+
+Injection hardware: assignment of the injector outputs [pin]. Injector Test lets you drive individual injectors.
+
+Injector small-pulse correction: correction for very short injection times.
+
+6.2.2 VE (volumetric efficiency)
+The VE table is the central fuel map: volumetric efficiency in % over rpm and load (MAP or TPS). From it, the displacement,
+the air density and the lambda target, rusEFI calculates the injection time. Because injector size, dead time and lambda
+target are handled separately, the VE table remains valid when injectors are changed.
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                            22
+                                                                                                                   UAEFI
+
+
+
+6.2.3 Target lambda / Target AFR
+Lambda target over rpm and load. Typical values:
+
+ Operating range                                                                    Lambda
+
+ Idle, part load                                                                    1.00
+
+ Medium load                                                                        0.95–0.98
+
+ Full load, naturally aspirated                                                     0.86–0.90
+
+ Full load, boosted                                                                 0.78–0.82
+
+
+6.2.4 Corrections
+ Dialog                                            Function
+
+ Warmup enrichment                                 additional fuel in % over coolant temperature
+
+ IAT multiplier                                    correction over intake air temperature
+
+ Deceleration fuel cutoff (DFCO)                   overrun fuel cut-off: Enable Fuel Cutoff, rpm limits, Cut fuel below
+                                                   MAP, No cut below CLT
+
+ Short term fuel trim/Closed loop                  lambda control: continuously corrects the fuel quantity towards
+                                                   the lambda target. Limits and enable conditions (temperature,
+                                                   rpm, load)
+
+ Long term fuel trims                              learning correction
+
+ Cylinder fuel trims                               fuel trim of individual cylinders
+
+ TPS Acceleration Enrichment / Wall Wetting AE     acceleration enrichment from throttle and MAP changes
+
+ Wall wetting AE                                   physical wall film model, alternative to classic acceleration
+                                                   enrichment
+
+ Barometric pressure correction                    altitude compensation
+
+
+6.3 Menu “Ignition”
+
+ Dialog                                            Function
+
+ Ignition advance                                  ignition advance in degrees before TDC over rpm and load
+
+ CLT / IAT timing correction                       timing correction for a cold engine or hot intake air
+
+ Dwell                                             coil dwell over rpm and battery voltage
+
+ Ignition hardware                                 Spark on/off, Mode (Individual Coils, Wasted Spark), Timing Mode
+                                                   (Dynamic or Fixed for checking), Fixed Timing, outputs [pin],
+                                                   Ignition Output Mode
+
+ Cylinder ign trims                                timing correction per cylinder
+
+ Knock Control, Max knock retard                   knock control and maximum retard
+
+ Multispark                                        multiple sparks at low rpm
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                23
+                                                                                                                            UAEFI
+
+
+
+
+   Warning: Too much ignition advance causes knock and destroys pistons. Only increase advance in small steps (1–2°)
+   and only with knock monitoring or on a dyno.
+
+
+6.4 Menu “Cranking”
+
+ Dialog                                                      Function
+
+ Cranking settings                                           Cranking RPM limit (cranking mode applies up to this rpm, typ.
+                                                             400–550 rpm), Injection mode while cranking, Fixed cranking
+                                                             advance (ignition advance while cranking, typ. 8–10°), Flood clear
+                                                             (no injection at full throttle while cranking, to clear a flooded
+                                                             engine)
+
+ Cranking Fuel multiplier                                    cranking fuel over coolant temperature
+
+ After-start enrichment                                      after-start enrichment, decays within a few seconds
+
+ Priming pulse                                               injection pulse at ignition on, wets the intake manifold
+
+ Cranking ignition advance                                   cranking advance over rpm
+
+ Cranking Air Amount vs CLT                                  idle valve opening while cranking
+
+
+6.5 Menu “Idle”
+
+ Dialog                                                      Function
+
+ Idle settings                                               Idle control mode: Open Loop (fixed valve position) or Closed
+                                                             Loop (PID control to target rpm); detection thresholds (TPS
+                                                             threshold, RPM upper limit); adders for A/C and fan; PID
+                                                             parameters
+
+ Idle hardware                                               type of idle valve, outputs [pin] and frequency
+
+ Idle Target RPM from CLT                                    target idle speed over temperature (e.g. 1200 rpm cold, 750 rpm
+                                                             warm)
+
+ Idle Position from CLT vs Idle Target RPM                   base opening of the valve; the most important table for a stable
+                                                             idle
+
+ Idle After Start Taper                                      transition from cranking opening to idle opening
+
+ Closed-loop Ignition idle timing                            idle stabilisation via ignition advance (fast)
+
+ Idle VE, Idle Ignition advance                              separate maps for idle (enable in Idle settings › Extra Idle
+                                                             Features)
+
+ Coasting Idle position                                      valve position during overrun (prevents stalling when
+                                                             declutching)
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                          24
+                                                                                                                      UAEFI
+
+
+
+6.6 Menu “Advanced”
+
+ Dialog                                                Function
+
+ Launch Control, Rolling Launch Control                launch rev limiter for standing starts
+
+ Torque Control (Shift Torque Reduction, Flat Shift)   ignition cut when upshifting without lifting
+
+ Boost Control                                         boost control via a pulsed valve
+
+ Generic PWM                                           freely configurable PWM outputs (e.g. water pump, intake
+                                                       manifold switch-over)
+
+ VVT outputs and PID, VVT intake target                VVT: output [pin], control parameters, target angle over rpm and
+                                                       load
+
+ Electronic Throttle Body actuator, ETB pedal target   electronic throttle at H-bridge 1 (chap. 3.6)
+
+ Lua                                                   Lua script in the control unit for your own functions, e.g. CAN
+                                                       messages for an instrument cluster
+
+ Nitrous Control, Anti-Lag ALS                         motorsport functions
+
+
+6.7 Menu “Sensors”
+
+ Dialog                                                Function
+
+ CLT sensor, IAT sensor                                input [pin] and NTC characteristic (three points
+                                                       temperature/resistance)
+
+ TPS                                                   throttle calibration: ignition on, engine off. Throttle closed → Grab
+                                                       closed throttle position; full throttle → Grab wide open throttle
+                                                       position; Burn. TPS must then show 0 % and 100 %.
+
+ Accelerator pedal                                     pedal calibration, same procedure
+
+ MAP sensor, MAP sampling                              input (sensor on the module or external at [D9]) [pin], sensor type
+                                                       and characteristic; averaging over the intake stroke
+
+ Baro sensor                                           ambient pressure
+
+ MAF sensor, MAF transfer function                     mass air flow sensor on an analog input
+
+ CAN O2 sensors                                        internal wideband controller: must be enabled for lambda to be
+                                                       shown
+
+ rusEFI Wideband Tools                                 firmware update and status of the wideband controller
+
+ Vehicle speed sensor                                  vehicle speed (alternatively via CAN)
+
+ Oil / Fuel / Turbo / Aux sensors                      additional sensors on AUX inputs
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                    25
+                                                                                                                                   UAEFI
+
+
+
+6.8 Menu “CAN-bus”
+CAN Bus Settings
+
+ Setting                                                      Meaning
+
+ Bitrate (Primary CAN)                                        bus speed, usually 500 kbit/s
+
+ CAN read enabled / CAN write enabled                         enable receiving and sending
+
+ Enable rusEFI CAN broadcast                                  sends the main readings as rusEFI data stream, e.g. for displays
+                                                              and data loggers
+
+ rusEFI CAN data base address, data period                    first CAN address and send interval of the data stream
+
+ CAN dash type                                                messages for the instrument cluster of known vehicles (e.g. BMW
+                                                              E46, VAG); None if none is driven
+
+CAN Vehicle speed sensor: vehicle speed from the vehicle CAN.
+
+
+6.9 Menu “Controller”
+
+ Dialog                                                       Function
+
+ Bench test                                                   individual test of injectors, ignition coils, fuel pump, fan, idle
+                                                              valve, main relay. Essential for the first commissioning.
+
+ Injector test                                                flow check of injectors
+
+ SD Card Logger                                               SD Card Logging on, Always start in Logging mode, SD logger
+                                                              mode, logging rate; conditional logging from rpm/load
+
+ Base Tunes                                                   firmware defaults for known engines and ECUs. Overwrites all
+                                                              settings including the pin assignment; use only if the template
+                                                              matches your wiring harness.
+
+ Tune Lock                                                    protect the tune with a password
+
+ Traction Control                                             traction control (requires wheel speeds)
+
+ Full pinout                                                  overview of the pins and their current function
+
+
+6.10 Live data and gauges
+Readings, status displays and diagnostic pages are available via View (or the main screen). The most important channels:
+
+ Channel                                                      Meaning
+
+ RPM, Sync                                                    engine speed, trigger synchronisation (must be stable without
+                                                              error count)
+
+ MAP, TPS, CLT, IAT, VBatt                                    basic sensors
+
+ Lambda 1, Target lambda                                      actual and target mixture
+
+ Fuel: VE, Injector pulse width, Duty cycle                   injection; keep injector duty below 85 %
+
+ Ignition advance, Dwell                                      ignition
+
+ Idle position, Idle target RPM                               idle
+
+ Warning / Error codes                                        error messages
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                                26
+                                                                                                                         UAEFI
+
+
+
+
+        7 Tuning basics
+
+This chapter summarises the procedure. It does not replace training; the rusEFI wiki (wiki.rusefi.com) and specialist literature
+go into more depth.
+
+
+7.1 Order
+  1. Check and calibrate sensors (TPS, CLT, IAT, MAP, lambda).
+  2. Check trigger and ignition timing (7.2).
+  3. Starting (cranking) and warm-up.
+ 4. Idle.
+  5. VE table at part load, then full load.
+ 6. Optimise ignition advance (dyno).
+  7. Transitions: acceleration enrichment, overrun fuel cut-off.
+ 8. Comfort functions: fan, A/C, lambda control.
+
+
+7.2 Checking ignition timing with a timing light
+This check is mandatory after every installation.
+
+  1. Start the engine and let it warm up.
+  2. Ignition › Ignition hardware: Timing Mode = Fixed, Fixed Timing = 10°.
+  3. Connect the timing light to cylinder 1 and watch the TDC mark.
+ 4. If the light does not show 10°, adjust Setup › Trigger Trigger Angle Advance in small steps until the mark shows 10°.
+  5. Set Timing Mode back to Dynamic, Burn.
+
+
+7.3 Tuning the VE table
+    Engine at operating temperature, lambda control off (otherwise it hides the error).
+    At steady operating points compare actual lambda with target lambda. New VE value = old VE value × actual lambda /
+    target lambda.
+    With TunerStudio Ultra, VE Analyze Live does this calculation automatically from the readings.
+    Smooth neighbouring cells; the table should have no steps.
+
+
+7.4 Data logging
+    Logging via laptop (F2) or to microSD.
+    Analysis in MegaLogViewer: lambda vs. target lambda, knock count, injector duty, voltage.
+    Always include the .msq and log with support requests.
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                       27
+                                                                                                                     UAEFI
+
+
+
+
+        8 Diagnostics and troubleshooting
+
+8.1 Procedure
+  1. Check error messages in TunerStudio (warnings, error codes).
+  2. Check sensor values with the ignition on for plausibility (CLT ≈ ambient temperature with a cold engine, MAP ≈ 95–102
+     kPa, TPS 0 %, VBatt > 12 V).
+  3. Compare Controller › Full pinout with the harness: every function must be on the pin it is connected to.
+ 4. Test actuators one by one with Controller › Bench test.
+  5. Record and analyse a log.
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                  28
+                                                                                                                                  UAEFI
+
+
+
+8.2 Troubleshooting table
+
+ Symptom                                    Possible cause                                Remedy
+
+ LEDs 1–4 off with ignition on              no supply, no ignition at [A7], main relay    check fuses, [A7], [A8], ground [A3]/[A4],
+                                            does not pull in                              relay coil at [B9]
+
+ No connection to TunerStudio               wrong COM port, another program uses          select port again, close rusEFI Console,
+                                            the port, charge-only USB cable               other cable
+
+ TunerStudio reports wrong firmware         .ini does not match the firmware              project properties: detect .ini again
+ signature                                                                                (chap. 5.2)
+
+ Engine cranks, no rpm in TunerStudio       sensor on a different input than set, wrong   chap. 3.2: check input and trigger wheel,
+                                            Trigger type, VR wires swapped                watch LED 5/6
+
+ Rpm jumps, sync is lost                    sensor polarity, shield, air gap, ignition    swap VR wires, shield only at [C8], route
+                                            interference                                  wire away from ignition leads
+
+ Rpm present, no spark                      Spark off, wrong outputs, coil supply,        bench test coil, check Ignition hardware
+                                            signal polarity                               (chap. 3.4)
+
+ Coil gets hot, ignition output defective   conventional coil without driver on the       use an external driver (chap. 3.4)
+                                            logic output
+
+ Spark present, does not start              fuel pump, injector assignment, cranking      bench test pump/injectors, measure fuel
+                                            fuel, timing                                  pressure, cranking fuel, timing light (7.2)
+
+ Single cylinders without injection         injector order at [B1]–[B6] mixed up          injector 1 = [B6] … injector 6 = [B1]
+                                                                                          (chap. 3.3)
+
+ Sensor value stuck at 0 or 100 %           sensor on a different pin than set, supply    compare pin in TunerStudio and harness,
+                                            or ground missing                             measure +5 V and sensor ground
+
+ Lambda shows nothing / fixed value         sensor not connected, CAN O2 not              chap. 3.7 and 6.7
+                                            enabled, engine not running
+
+ Idle hunts                                 control parameters too aggressive, VE at      first tune open loop stable, then PID; use
+                                            idle wrong                                    closed-loop ignition idle timing
+
+ CAN devices do not respond                 bitrate, termination, High/Low swapped        chap. 3.12: measure 60 Ω between High and
+                                                                                          Low
+
+ LED 11 lights red                          severe firmware error                         read the error message in TunerStudio
+                                                                                          (3.14)
+
+
+8.3 Back to a saved state
+If things are unclear: File › Open Tune, load the last working .msq, Burn, ignition off/on. The backup of the delivery state
+(chap. 5.2) restores the default settings.
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                                 29
+                                                                                                                    UAEFI
+
+
+
+
+        9 Maintenance, warranty, support
+
+    The uaEFI is maintenance-free. Keep connectors and board dry and clean.
+    The wideband sensor is a wear part. Leaded fuel, oil in the exhaust and short trips shorten its life.
+    Warranty according to the terms and conditions of k-data. Excluded is damage from reverse polarity, overvoltage, short
+    circuits on outputs, wrongly connected ignition coils, water and improper intervention.
+    Support: k-data.org. Please include firmware version, .msq file, a log and a list of your pin assignment.
+    Further information: rusEFI wiki (wiki.rusefi.com) and the rusEFI forum.
+    Disposal: electronic waste, not in household waste.
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                 30
+                                                                                                                     UAEFI
+
+
+
+
+          Appendix A – Pinout of the uaEFI module
+
+Source: rusEFI project, uaEFI connector description. The tables give the intended function of each pin; many pins can be
+assigned differently in TunerStudio (chap. 3). The pin numbers are moulded on the connector housing and printed on the
+board next to each connector (chap. 2.3).
+
+Connector A (supply, H-bridges)
+
+ Pin                                      Function
+
+ A1 / A5                                  H-bridge 1 (DC1− / DC1+)
+
+ A2 / A6                                  H-bridge 2 (DC2− / DC2+)
+
+ A3, A4                                   power ground
+
+ A7                                       ignition / battery voltage
+
+ A8                                       +12 V from the main relay
+
+Connector B (outputs)
+
+ Pin                 Function                                                              Pin        Function
+
+ B1–B6               injection 6 … 1                                                       B10        ignition 6
+
+ B7                  LS1 / VVT1 (diode)                                                    B11        ignition 4
+
+ B8                  LS_HOT2 fan relay                                                     B12        ignition 3
+
+ B9                  LS_HOT1 main relay                                                    B13        ignition 5
+
+ B16                 LS4 / fuel pump (diode)                                               B14        ignition 2
+
+ B17                 LS3 / injector 7 (diode)                                              B15        ignition 1
+
+ B18                 LS2 / VVT2 / idle / injector 8 (diode)
+
+Connector C (sensors, trigger)
+
+ Pin               Function                                            Pin          Function
+
+ C1, C2            +5 V sensor supply                                  C11–C13      sensor ground
+
+ C3                AUX2                                                C14          TPS2
+
+ C4                PPS2                                                C15          AUX3 / fuel pressure
+
+ C5                HALL1 / camshaft 1                                  C16 / C17    VR2+ / VR2−
+
+ C6                HALL2 / camshaft 2                                  C18 / C19    VR1+ / VR1−
+
+ C7                HALL3 / VSS                                         C10 / C20    EGT+ / EGT−
+
+ C8                power ground / VR shield                            C9           BUTTON3
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                      31
+                                                                                       UAEFI
+
+
+
+Connector D (sensors, CAN)
+
+ Pin                  Function               Pin             Function
+
+ D1                   AUX1                   D9              external MAP
+
+ D2                   BUTTON1                D10             BUTTON2 / A/C request
+
+ D3, D4               +5 V sensor supply     D11, D12        sensor ground
+
+ D5                   FLEX / digital input   D13             TPS1
+
+ D6                   PPS1                   D14             knock sensor
+
+ D7 / D8              CAN High / CAN Low     D15 / D16       IAT / CLT
+
+Connector E (Bosch LSU 4.9)
+
+ Pin              Function                         LSU pin               Wire colour
+
+ E1               heater + 12 V                    4                     grey
+
+ E2               trim resistor (RCal)             5                     green
+
+ E3               heater −                         3                     white
+
+ E4               Vs (Un)                          6                     black
+
+ E5               Ip, pump current                 1                     red
+
+ E6               Vs/Ip (Vm)                       2                     yellow
+
+
+
+
+Manual · Universal E2 · November 2026                                                    32
+                                                                                                       UAEFI
+
+
+
+
+         Appendix B – Glossary
+
+ Term                                   Explanation
+
+ Alpha-N                                load sensing by throttle angle and rpm
+
+ Burn                                   permanently saving the settings in the ECU
+
+ CLT / IAT                              coolant / intake air temperature
+
+ Dwell                                  charge time of the ignition coil
+
+ H-bridge                               output that can drive a motor in both directions (throttle, stepper
+                                        motor)
+
+ IGBT                                   power transistor that switches a conventional ignition coil
+
+ Lambda                                 air-fuel ratio; 1.0 = stoichiometric, < 1 rich, > 1 lean
+
+ Low-side output                        output that switches a load to ground; +12 V comes from the
+                                        main relay
+
+ MAP                                    manifold absolute pressure
+
+ Mini-Fit Jr.                           Molex connector series, 4.2 mm pitch
+
+ .msq                                   TunerStudio calibration file
+
+ TDC                                    top dead centre
+
+ PPS / TPS                              accelerator pedal / throttle position sensor
+
+ Sensor ground                          separate ground for sensors, pins [C11]–[C13], [D11], [D12]
+
+ Smart coil                             ignition coil with built-in driver, driven by a logic signal
+
+ Speed density                          load sensing by manifold pressure, temperature and rpm
+
+ Trigger                                crankshaft and camshaft signal to determine the engine position
+
+ VE                                     volumetric efficiency
+
+ VR sensor                              inductive speed sensor
+
+ VVT                                    variable valve timing
+
+ Wasted spark                           one coil fires two cylinders at the same time
+
+
+
+
+Manual · Universal E2 · November 2026                                                                    33
+                                                                                                                                        UAEFI
+
+
+
+
+        Appendix C – Changes to this manual
+
+This lists what has changed in this manual. The latest edition is on the k-data download page.
+
+ Edition       Date                 Changes
+
+ 1.0           November 2026        First edition. Applies to the uaEFI with Mini-Fit Jr. connectors and rusEFI firmware release_20260812.
+
+
+
+
+Manual · Universal E2 · November 2026                                                                                                        34
+
