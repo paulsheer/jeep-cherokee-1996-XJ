@@ -1,0 +1,37 @@
+
+
+IGN1 uses TO-220 device ISL9V5036P3-F085 wired using hookup wires to the
+Q7 small pads of the TO-252 footprint, and using onboard pre-populated
+22-ohn resister. Middle leg goes to Jeep OEM coil. Pin 1 (with circle)
+goes to the Q7 small pad closest to the USB-C connector. Pin 2 goes to
+the other Q7 small pad. The Q7 large pad is left untouched.
+
+
+
+The following four use TO-252 device BTS3028SDLATMA1 soldered directly to the board
+onto the TO-252 footprint, using pre-populated 22-Ohm resister:
+
+C165 11   via relay to      IGN3 
+C165 20    IGN5
+C165 5     IGN4
+C165 4     IGN6
+
+
+    +---Cruise system power
+    |
+    |                                     Relay
+    |                                  G5NB-1A DC12 (SPST-NO)
+    |                                   +-------+
+    |                                   |       |
+    +---[3 amp fuse]--- C165 11 -----  2|       |3 -----  uAEFI A8 (post-ASD +12V)
+                                        |       |
+                        uAEFI IGN3 --  1|--~~~--|4 -----  uAEFI A8 (post-ASD +12V)
+                                        |       |
+                                        +-------+
+
+  Pinout (bottom view): 1 2 3 across the top, 4 below pin 1.
+  Coil = pins 1-4 (no polarity).  Contact (NO) = pins 2-3.
+  Coil: A8 (+12V post-ASD) -> coil -> IGN3 (B12 low-side).  Not GNDA.
+  Contact: A8 (+12V post-ASD) -> 3A fuse -> NO -> V32.
+
+
