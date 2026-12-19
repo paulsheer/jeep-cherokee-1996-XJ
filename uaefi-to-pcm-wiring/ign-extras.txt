@@ -2,16 +2,20 @@
 
 IGN1 uses TO-220 device ISL9V5036P3-F085 wired using hookup wires to the
 Q7 small pads of the TO-252 footprint, and using onboard pre-populated
-22-ohn resister. Middle leg goes to Jeep OEM coil. Pin 1 (with circle)
+22-ohn resister. Middle leg goes to Jeep OEM spark ignition coil. Pin 1 (with circle)
 goes to the Q7 small pad closest to the USB-C connector. Pin 2 goes to
 the other Q7 small pad. The Q7 large pad is left untouched.
 
 
 
 The following four use TO-252 device BTS3028SDLATMA1 soldered directly to the board
-onto the TO-252 footprint, using pre-populated 22-Ohm resister:
+onto the TO-252 footprint, using pre-populated 22-Ohm resister.
+-------------------------------------------------------------------------------------
+REMOVE the large 0 Ohm resistors on the other side of the board to the TO-252 pads...
+-------------------------------------------------------------------------------------
+...OR ELSE you will only get 1.7 V on the C165 pins. These drive the solenoids:
 
-C165 11   via relay to      IGN3 
+C165 11   via relay to      IGN3
 C165 20    IGN5
 C165 5     IGN4
 C165 4     IGN6
@@ -23,15 +27,82 @@ C165 4     IGN6
     |                                  G5NB-1A DC12 (SPST-NO)
     |                                   +-------+
     |                                   |       |
-    +---[3 amp fuse]--- C165 11 -----  2|       |3 -----  uAEFI A8 (post-ASD +12V)
+    +---[3 amp fuse]--- C165 11 -----  3|       |2 -----  uAEFI A8 (post-ASD +12V)
                                         |       |
-                        uAEFI IGN3 --  1|--~~~--|4 -----  uAEFI A8 (post-ASD +12V)
+                        uAEFI IGN3 --  4|--~~~--|1 -----  uAEFI A8 (post-ASD +12V)
                                         |       |
                                         +-------+
+
+G5NB-1A ===>
 
   Pinout (bottom view): 1 2 3 across the top, 4 below pin 1.
   Coil = pins 1-4 (no polarity).  Contact (NO) = pins 2-3.
   Coil: A8 (+12V post-ASD) -> coil -> IGN3 (B12 low-side).  Not GNDA.
   Contact: A8 (+12V post-ASD) -> 3A fuse -> NO -> V32.
+
+
+
+
+  ┌──────────┬────────────────────────────┬────────────┬─────────────────────┐
+  │ C165 pin │          function          │ uAEFI pin  │ --type lua --number │
+  ├──────────┼────────────────────────────┼────────────┼─────────────────────┤
+  │ C4       │ vacuum solenoid (V36)      │ B10 (IGN6) │ 1                   │
+  ├──────────┼────────────────────────────┼────────────┼─────────────────────┤
+  │ C5       │ vent solenoid (V35)        │ B11 (IGN4) │ 2                   │
+  ├──────────┼────────────────────────────┼────────────┼─────────────────────┤
+  │ C11      │ servo 12V feed (via relay) │ B12 (IGN3) │ 3                   │
+  ├──────────┼────────────────────────────┼────────────┼─────────────────────┤
+  │ C20      │ EVAP purge (K52)           │ B13 (IGN5) │ 4                   │
+  └──────────┴────────────────────────────┴────────────┴─────────────────────┘
+
+
+  ┌──────────────────────┬─────┬──────────────────────────┬──────────┐
+  │ --type coil --number │ Pin │         Function         │ C165 pin │
+  ├──────────────────────┼─────┼──────────────────────────┼──────────┤
+  │ 1                    │ B15 │ coil 1 (fires every cyl) │ —        │                                                                                        
+  ├──────────────────────┼─────┼──────────────────────────┼──────────┤
+  │ 2                    │ B14 │ coil 2                   │ —        │
+  ├──────────────────────┼─────┼──────────────────────────┼──────────┤
+  │ 3                    │ B12 │ servo relay              │ 11       │
+  ├──────────────────────┼─────┼──────────────────────────┼──────────┤
+  │ 4                    │ B11 │ vent (Q10)               │ 5        │
+  ├──────────────────────┼─────┼──────────────────────────┼──────────┤
+  │ 5                    │ B13 │ EVAP purge               │ 20       │
+  ├──────────────────────┼─────┼──────────────────────────┼──────────┤
+  │ 6                    │ B10 │ vacuum                   │ 4        │
+  └──────────────────────┴─────┴──────────────────────────┴──────────┘
+
+
+BTS3028SDLATMA1:
+
+   8.8 M ohm between BTS3028SDLATMA1's pin 3 and tab  for IGN4, IGN5, IGN6
+   7.2 k ohm between BTS3028SDLATMA1's pin 3 and tab  for IGN3
+
+   22 ohm between BTS3028SDLATMA1's pin 1 and tab  for IGN3, IGN4, IGN5, IGN6
+
+
+
+
+
+Pin soldering table
+===================
+
++---------------------+----------------+-------------------+----------------------+-------------------------------------------------------------------------------------+
+| ISL9V5036           | BTS3028SDL     | IGBT Terminal     | MOSFET Terminal      | Role in the Circuit                                                                 |
+| On Q7               | Q9 to Q12      |                   |                      |                                                                                     |
++---------------------+----------------+-------------------+----------------------+-------------------------------------------------------------------------------------+
+| 1                   | 1              | G (Gate)          | G (Gate) / In        | Control input; voltage here turns the switch on or off                              |
+| 2 direct to coil    | 2/4 large pad  | C (Collector)     | D (Drain)            | High-side current terminal (where conventional current enters on N-channel devices) |
+| 3                   | 3              | E (Emitter)       | S (Source)           | Reference / return terminal (where conventional current exits on N-channel devices) |
++---------------------+----------------+-------------------+----------------------+-------------------------------------------------------------------------------------+
+
+
+
+
+
+
+
+
+
 
 
