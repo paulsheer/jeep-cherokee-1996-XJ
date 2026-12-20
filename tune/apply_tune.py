@@ -303,16 +303,121 @@ def main():
     # WBO1 = RusEFI and the unused WBO2 = Disabled/Analog. afr_hwChannel stays NONE.
     T.set_bits("enableAemXSeries", "yes")
     T.set_bits("canWbo1_type", "RusEFI")
+    # uAEFI's onboard WBO ships at hwidx=1 (prepend.txt restricts
+    # canReWidebandHwIndex_enum to only "Idx 1"), so it natively transmits on
+    # the ID2 pair (0x192/0x193 = 0x190 + 2*1). Listen there directly instead
+    # of using the remap feature - simpler, no periodic CAN chatter telling
+    # the WBO to shift its TX offset. If a future external CAN device needs
+    # Lambda1 on 0x190/0x191, switch to canWbo1_reHwidx = "Idx 1" +
+    # canWbo1_enableRemap = "yes" + reId back to "ID1 0x190/191".
+    T.set_bits("canWbo1_reId", "ID2 0x192/193")
     T.set_bits("canWbo2_type", "Disabled/Analog")
 
     # ================= CLOSED LOOP (STFT) =================
     # Lambda closed-loop fuel correction: trims fueling to the lambda table.
     # Required for factory-faithful EVAP purge (the wideband compensates the
-    # purge vapor). Learning settings stay at firmware defaults (LTFT needs SD).
+    # purge vapor).
     T.set_bits("fuelClosedLoopCorrectionEnabled", "enabled")
     T.set_scalar("stft_minClt", 60.0)              # degC: no trim until warm
     T.set_scalar("stft_startupDelay", 15.0)        # sec after start before STFT
     T.set_scalar("noFuelTrimAfterDfcoTime", 0.5)   # sec pause after DFCO re-injection
+
+    # STFT per-region cell configs. The firmware splits the operating range
+    # into 4 regions using the gating scalars already set above:
+    #   cell 1 = idle    (rpm <= stft_maxIdleRegionRpm = 1000)
+    #   cell 2 = overrun (load <= stft_maxOverrunLoad = 35 kPa)
+    #   cell 3 = power   (load >= stft_minPowerLoad = 85 kPa)
+    #   cell 4 = cruise  (everything else)
+    # Firmware defaults (default_fuel.cpp:214) are all 30 s / +/-5% for every
+    # cell - too slow to feel closed-loop action during a short drive. Tune
+    # per region: idle is noisy so slow, power happens in seconds so fast,
+    # cruise is the main learning region.
+    #                                    maxAdd   maxRemove   timeConstant (s)
+    for cell, (add, rem, tau) in [(1, (5.0, 5.0, 10.0)),   # idle
+                                  (2, (5.0, 5.0, 30.0)),   # overrun (barely relevant - DFCO cuts fuel)
+                                  (3, (10.0, 10.0, 5.0)),  # power / WOT
+                                  (4, (8.0, 8.0, 8.0))]:   # cruise
+        T.set_scalar(f"stft_cellCfgs{cell}_maxAdd", add)
+        T.set_scalar(f"stft_cellCfgs{cell}_maxRemove", rem)
+        T.set_scalar(f"stft_cellCfgs{cell}_timeConstant", tau)
+
+    # ================= LAMBDA PROTECTION =================
+    # Safety feature: if lambda goes dangerously lean under boost/power for
+    # longer than the timeout, firmware cuts fuel/retards timing. On an NA
+    # engine the main failure modes it guards against are a stuck injector,
+    # a vacuum leak at WOT, or dropped lambda feedback at high load - any of
+    # which can melt a piston on a stoich-ish WOT target like ours (13.0 AFR).
+    T.set_bits("lambdaProtectionEnable", "enabled")
+
+    # Arm envelope: only activates above ALL three thresholds. Below these,
+    # lambda excursions are ignored (e.g. idle lean-cruise, DFCO re-entry).
+    T.set_scalar("lambdaProtectionMinRpm", 2500.0)    # rpm
+    T.set_scalar("lambdaProtectionMinLoad", 60.0)     # kPa
+    T.set_scalar("lambdaProtectionMinTps", 50.0)      # %
+
+    # Hysteresis for exit (must drop BELOW all three before protection clears).
+    T.set_scalar("lambdaProtectionRestoreRpm", 2000.0)
+    T.set_scalar("lambdaProtectionRestoreLoad", 30.0)
+    T.set_scalar("lambdaProtectionRestoreTps", 20.0)
+
+    # How long the excursion must persist before fuel is cut. 0.5 s filters
+    # out brief sensor glitches without delaying real protection.
+    T.set_scalar("lambdaProtectionTimeout", 0.5)      # sec
+
+    # Lean-deviation tolerance table [load x rpm] - each cell says "how much
+    # leaner than target lambda before cut fires". Scale is lambda units
+    # (0.08 = 8% lean of target, ~= 1.2 AFR leaner than commanded). Uniform
+    # 0.08 is a safe starting point; tighten on cruise/idle and loosen under
+    # WOT once logs show typical real-world deviation.
+    lambda_dev_load = [30, 55, 80, 100]       # kPa
+    lambda_dev_rpm  = [1000, 2500, 4000, 5500]
+    lambda_dev_tol  = 0.08                    # lambda; same across all cells
+    T.set_array("lambdaMaxDeviationLoadBins", lambda_dev_load)
+    T.set_array("lambdaMaxDeviationRpmBins",  lambda_dev_rpm)
+    T.set_table("lambdaMaxDeviationTable",
+                [[lambda_dev_tol] * len(lambda_dev_rpm) for _ in lambda_dev_load])
+
+    # ================= SD CARD =================
+    # uAEFI board_configuration.cpp defaults isSdCardEnabled=true, but an
+    # upload of this tune overrides that - so explicitly set it on so SD stays
+    # enabled across tune uploads.
+    T.set_bits("isSdCardEnabled", "enabled")
+    # Force ECU/logging mode even while USB is attached. Without this, plugging
+    # the laptop in for tuning puts the card in PC/MSD mode (ECU can't write)
+    # and LTFT never persists during a tuning session.
+    T.set_bits("alwaysWriteSdCard", "yes")
+    # Modest MLG rate (10 Hz) - useful for debugging without burning card life.
+    T.set_scalar("sdCardLogFrequency", 10.0)
+
+    # ================= LONG-TERM FUEL TRIM (LTFT) =================
+    # Learns persistent fuel corrections per load/rpm cell from STFT output,
+    # saves to ltft.bin on the SD card every SAVE_AFTER_HITS learning updates
+    # (firmware/controllers/long_term_fuel_trim.cpp:192). Only runs while STFT
+    # itself is correcting - fuelClosedLoopCorrectionEnabled must stay on.
+    T.set_bits("ltft_enabled", "yes")                # learn and update trims
+    T.set_bits("ltft_correctionEnabled", "yes")      # apply learned trims to fuel
+
+    # Clamp: conservative +-15% ceiling (firmware allows up to 25). A good
+    # engine should sit well under +-5% once injectors/VE are right; the clamp
+    # is here to stop a bad sensor from driving fueling off a cliff.
+    T.set_scalar("ltft_maxAdd", 15.0)                # %
+    T.set_scalar("ltft_maxRemove", 15.0)             # %
+
+    # Deadband: lambda error below 1% is ignored. Keeps the trim from chasing
+    # measurement noise in steady state.
+    T.set_scalar("ltft_deadband", 1.0)               # %
+
+    # Learning speed per region (4 regions - the firmware splits the trim map
+    # into 4 load/rpm regions, each with its own time constant). 15 sec per
+    # region: slow enough to filter STFT oscillation, fast enough to converge
+    # in a few minutes of steady driving.
+    for i in (1, 2, 3, 4):
+        T.set_scalar(f"ltft_timeConstant{i}", 15.0)  # sec
+
+    # LTFT learns onto a 4x4 load x rpm grid (separate from the main VE table
+    # bins). Size the bins to the 4.0L's actual operating envelope.
+    T.set_array("fuelTrimRpmBins",  [800, 2000, 3500, 5000])                 # rpm
+    T.set_array("fuelTrimLoadBins", [30, 55, 80, 100])                       # kPa
 
     # ================= REV LIMITS =================
     # 4.0L redline ~5250; set hard limit 5400, soft start 5100.

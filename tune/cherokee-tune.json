@@ -4,7 +4,7 @@
  "author": null,
  "description": null,
  "created": "2026-12-13T04:25:59.216587125+00:00",
- "modified": "2026-12-18T03:07:19.126825+00:00",
+ "modified": "2026-12-20T00:34:20.117028+00:00",
  "pages": {
   "4": [
    45,
@@ -51166,7 +51166,7 @@
    6,
    0,
    141,
-   100,
+   101,
    0,
    5,
    0,
@@ -51233,7 +51233,7 @@
    0,
    90,
    100,
-   50,
+   10,
    0,
    0,
    0,
@@ -51451,36 +51451,36 @@
    0,
    50,
    50,
-   44,
-   1,
+   100,
+   0,
    50,
    50,
    44,
    1,
+   100,
+   100,
    50,
-   50,
-   44,
-   1,
-   50,
-   50,
-   44,
-   1,
-   1,
+   0,
+   80,
+   80,
+   80,
+   0,
+   3,
    0,
    0,
    0,
-   5,
-   125,
-   125,
+   10,
+   150,
+   150,
    0,
-   48,
-   117,
-   152,
-   58,
-   44,
-   1,
-   184,
-   11,
+   150,
+   0,
+   150,
+   0,
+   150,
+   0,
+   150,
+   0,
    33,
    0,
    0,
@@ -51749,7 +51749,7 @@
    3,
    0,
    0,
-   170,
+   174,
    137,
    1,
    0,
@@ -54410,7 +54410,7 @@
    0,
    0,
    0,
-   0,
+   1,
    0,
    0,
    0,
@@ -61389,22 +61389,22 @@
    0,
    0,
    0,
-   20,
+   30,
    0,
-   50,
+   55,
    0,
    80,
    0,
    100,
    0,
-   232,
+   32,
    3,
-   184,
-   11,
+   208,
+   7,
+   172,
+   13,
    136,
    19,
-   88,
-   27,
    0,
    0,
    0,
@@ -64601,38 +64601,38 @@
    0,
    0,
    0,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   30,
    0,
+   55,
    0,
+   80,
    0,
+   100,
    0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
+   232,
+   3,
+   196,
+   9,
+   160,
+   15,
+   124,
+   21,
    0,
    0,
    0,
@@ -69657,7 +69657,7 @@
    "String": "enabled"
   },
   "stft_cellCfgs3_maxAdd": {
-   "Scalar": 5.0
+   "Scalar": 10.0
   },
   "hpfpCompensationRpmBins": {
    "Array": [
@@ -70447,7 +70447,7 @@
    "Scalar": 0.0
   },
   "canWbo1_reId": {
-   "String": "ID1 0x190/191"
+   "String": "ID2 0x192/193"
   },
   "tcu_shiftSpeed34": {
    "Array": [
@@ -70539,7 +70539,7 @@
    "Scalar": 500.0
   },
   "ltft_maxAdd": {
-   "Scalar": 12.5
+   "Scalar": 15.0
   },
   "ltitIntegratorThreshold": {
    "Scalar": 0.0
@@ -70835,7 +70835,7 @@
    "String": "DEFAULT"
   },
   "ltft_timeConstant2": {
-   "Scalar": 1500.0
+   "Scalar": 15.0
   },
   "timing_offset_cylinder10": {
    "Scalar": 0.0
@@ -70908,7 +70908,7 @@
    "Scalar": 0.0
   },
   "ltft_deadband": {
-   "Scalar": 0.5
+   "Scalar": 1.0
   },
   "acIdleExtraOffset": {
    "Scalar": 15.0
@@ -71468,7 +71468,7 @@
    "String": "NONE"
   },
   "stft_cellCfgs3_timeConstant": {
-   "Scalar": 30.0
+   "Scalar": 5.0
   },
   "boostCutPressureHyst": {
    "Scalar": 20.0
@@ -71927,7 +71927,7 @@
    "Scalar": 2000.0
   },
   "ltft_timeConstant1": {
-   "Scalar": 3000.0
+   "Scalar": 15.0
   },
   "gppwm1_rpmAxis": {
    "String": "RPM"
@@ -72386,10 +72386,10 @@
   },
   "fuelTrimRpmBins": {
    "Array": [
-    1000.0,
-    3000.0,
-    5000.0,
-    7000.0
+    800.0,
+    2000.0,
+    3500.0,
+    5000.0
    ]
   },
   "gapVvtTrackingLengthOverride": {
@@ -73406,7 +73406,7 @@
    "String": "C9 BUTTON3"
   },
   "lambdaProtectionEnable": {
-   "String": "disabled"
+   "String": "enabled"
   },
   "idleRpmPid_minValue": {
    "Scalar": -20.0
@@ -74076,7 +74076,7 @@
    "Scalar": 243.6
   },
   "ltft_timeConstant4": {
-   "Scalar": 300.0
+   "Scalar": 15.0
   },
   "lambdaRpmBins": {
    "Array": [
@@ -74177,13 +74177,13 @@
    "String": "None"
   },
   "ltft_maxRemove": {
-   "Scalar": 12.5
+   "Scalar": 15.0
   },
   "idleTimingSoftEntryTime": {
    "Scalar": 0.0
   },
   "ltft_correctionEnabled": {
-   "String": "no"
+   "String": "yes"
   },
   "fan1SoftStartSec": {
    "Scalar": 2.0
@@ -75725,7 +75725,7 @@
    "String": "no"
   },
   "stft_cellCfgs4_maxAdd": {
-   "Scalar": 5.0
+   "Scalar": 8.0
   },
   "ALSFuelAdjustment": {
    "Array": [
@@ -76189,7 +76189,7 @@
    ]
   },
   "sdCardLogFrequency": {
-   "Scalar": 50.0
+   "Scalar": 10.0
   },
   "ignitionDwellForCrankingMs": {
    "Scalar": 5.0
@@ -77826,10 +77826,10 @@
   },
   "lambdaMaxDeviationRpmBins": {
    "Array": [
-    0.0,
-    0.0,
-    0.0,
-    0.0
+    1000.0,
+    2500.0,
+    4000.0,
+    5500.0
    ]
   },
   "triggerGapOverrideFrom1": {
@@ -77988,7 +77988,7 @@
    "Scalar": 0.0
   },
   "stft_cellCfgs4_maxRemove": {
-   "Scalar": 5.0
+   "Scalar": 8.0
   },
   "alternatorPwmFrequency": {
    "Scalar": 300.0
@@ -77998,10 +77998,10 @@
   },
   "lambdaMaxDeviationLoadBins": {
    "Array": [
-    0.0,
-    0.0,
-    0.0,
-    0.0
+    30.0,
+    55.0,
+    80.0,
+    100.0
    ]
   },
   "kickStartCranking": {
@@ -78431,7 +78431,7 @@
    "String": "NONE"
   },
   "stft_cellCfgs3_maxRemove": {
-   "Scalar": 5.0
+   "Scalar": 10.0
   },
   "auxLinear4_v2": {
    "Scalar": 0.0
@@ -80958,7 +80958,7 @@
    "String": "NONE"
   },
   "ltft_timeConstant3": {
-   "Scalar": 30.0
+   "Scalar": 15.0
   },
   "tcu_shiftTpsBins": {
    "Array": [
@@ -81104,7 +81104,7 @@
    "Scalar": 0.0
   },
   "alwaysWriteSdCard": {
-   "String": "no"
+   "String": "yes"
   },
   "secondIgnitionRpmBins": {
    "Array": [
@@ -81275,7 +81275,7 @@
    "String": "NONE"
   },
   "stft_cellCfgs4_timeConstant": {
-   "Scalar": 30.0
+   "Scalar": 8.0
   },
   "camDecoder2jzPrecision": {
    "Scalar": 40.0
@@ -81872,22 +81872,22 @@
   },
   "lambdaMaxDeviationTable": {
    "Array": [
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0
+    0.08,
+    0.08,
+    0.08,
+    0.08,
+    0.08,
+    0.08,
+    0.08,
+    0.08,
+    0.08,
+    0.08,
+    0.08,
+    0.08,
+    0.08,
+    0.08,
+    0.08,
+    0.08
    ]
   },
   "pedalToTpsPedalBins": {
@@ -82549,8 +82549,8 @@
   },
   "fuelTrimLoadBins": {
    "Array": [
-    20.0,
-    50.0,
+    30.0,
+    55.0,
     80.0,
     100.0
    ]
@@ -83054,7 +83054,7 @@
    "String": "NONE"
   },
   "stft_cellCfgs1_timeConstant": {
-   "Scalar": 30.0
+   "Scalar": 10.0
   },
   "tcu_rangeMinus": {
    "Array": [
