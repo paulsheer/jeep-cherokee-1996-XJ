@@ -540,11 +540,17 @@ def main():
     # mega-uaefi.cpp setupTLE9201IncludingStepper maps:
     #   stepperDcIo[0] = {SEN=PC9, DIR=PB15, DIS=PA10}  (motor A)
     #   stepperDcIo[1] = {SEN=PC7, DIR=PC8,  DIS=PB14}  (motor B)
-    # TLE9201 inverts the effective coil direction relative to the firmware's
-    # DcMotor polarity convention, so stepperDcInvertedPins must be yes.
+    # Every working Jeep XJ/Cherokee uAEFI tune uses stepperDcInvertedPins=no.
     T.set_bits("useStepperIdle", "yes")
     T.set_bits("useHbridgesToDriveIdleStepper", "yes")
-    T.set_bits("stepperDcInvertedPins", "yes")
+    T.set_bits("stepperDcInvertedPins", "no")
+    # 255 steps = full Chrysler IAC travel; 50% extra parking steps to ensure
+    # the pintle reaches the closed end-stop. Min/max duty cycle match all
+    # known working XJ tunes (30%/80%).
+    T.set_scalar("idleStepperTotalSteps", 255.0)
+    T.set_scalar("stepperParkingExtraSteps", 50.0)
+    T.set_scalar("stepperMinDutyCycle", 30.0)
+    T.set_scalar("stepperMaxDutyCycle", 80.0)
     # Those same H-bridges double as ETB/DC-motor drivers; the base tune leaves
     # etbFunctions1/2 = "Throttle 1/2", which makes pickEtbOrStepper() refuse to
     # boot ("Cannot use H-bridge for stepper while DC function is selected").

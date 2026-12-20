@@ -4,7 +4,7 @@
  "author": null,
  "description": null,
  "created": "2026-12-13T04:25:59.216587125+00:00",
- "modified": "2026-12-20T22:54:54.102693+00:00",
+ "modified": "2026-12-20T23:09:02.861071+00:00",
  "pages": {
   "4": [
    45,
@@ -51255,7 +51255,7 @@
    0,
    5,
    0,
-   0,
+   50,
    0,
    0,
    0,
@@ -51801,7 +51801,7 @@
    0,
    64,
    64,
-   200,
+   255,
    0,
    0,
    0,
@@ -51993,7 +51993,7 @@
    30,
    10,
    10,
-   17,
+   16,
    0,
    0,
    0,
@@ -52226,8 +52226,8 @@
    60,
    0,
    0,
-   0,
-   0,
+   30,
+   80,
    1,
    0,
    0,
@@ -69287,7 +69287,7 @@
    "String": "Zero"
   },
   "stepperDcInvertedPins": {
-   "String": "yes"
+   "String": "no"
   },
   "idleTimingPid_iFactor": {
    "Scalar": 0.0
@@ -78151,7 +78151,7 @@
    "Scalar": 0.0
   },
   "stepperParkingExtraSteps": {
-   "Scalar": 0.0
+   "Scalar": 50.0
   },
   "spi1sckPin": {
    "String": "PB3"
@@ -79970,7 +79970,7 @@
    "String": "default"
   },
   "stepperMinDutyCycle": {
-   "Scalar": 0.0
+   "Scalar": 30.0
   },
   "idleRpmPid_maxValue": {
    "Scalar": 20.0
@@ -80528,7 +80528,7 @@
    "Scalar": 0.0
   },
   "stepperMaxDutyCycle": {
-   "Scalar": 0.0
+   "Scalar": 80.0
   },
   "l9779_cs": {
    "String": "NONE"
@@ -82524,7 +82524,7 @@
    ]
   },
   "idleStepperTotalSteps": {
-   "Scalar": 200.0
+   "Scalar": 255.0
   },
   "acRelayAlternatorDutyAdder": {
    "Scalar": 0.0
