@@ -4,7 +4,7 @@
  "author": null,
  "description": null,
  "created": "2026-12-13T04:25:59.216587125+00:00",
- "modified": "2026-12-20T00:34:20.117028+00:00",
+ "modified": "2026-12-20T22:54:54.102693+00:00",
  "pages": {
   "4": [
    45,
@@ -50517,9 +50517,9 @@
    8,
    2,
    0,
-   100,
+   194,
    0,
-   132,
+   36,
    3,
    246,
    255,
@@ -51125,7 +51125,7 @@
    0,
    0,
    0,
-   9,
+   0,
    0,
    0,
    2,
@@ -51257,8 +51257,8 @@
    0,
    0,
    0,
-   232,
-   3,
+   0,
+   0,
    0,
    0,
    3,
@@ -70736,7 +70736,7 @@
    "String": "RPM+TPS (Default)"
   },
   "tps1SecondaryMin": {
-   "Scalar": 5.0
+   "Scalar": 0.0
   },
   "fanPin": {
    "String": "B8 Fan Relay Weak Low Side output 2 (no flyback here)"
@@ -75501,7 +75501,7 @@
    ]
   },
   "tpsMax": {
-   "Scalar": 4.5
+   "Scalar": 4.02
   },
   "boostClosedLoopBlends2_yAxisOverride": {
    "String": "Zero"
@@ -77734,7 +77734,7 @@
    "String": "NONE"
   },
   "tps1_2AdcChannel": {
-   "String": "C14 TPS2"
+   "String": "NONE"
   },
   "FuelHighPressureSentInput": {
    "String": "None"
@@ -81822,7 +81822,7 @@
    "Scalar": 0.0
   },
   "tpsMin": {
-   "Scalar": 0.5
+   "Scalar": 0.97
   },
   "tchargeValues": {
    "Array": [

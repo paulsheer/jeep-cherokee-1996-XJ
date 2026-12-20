@@ -287,9 +287,15 @@ def main():
         T.set_scalar(f"{pfx}_resistance_2", 10000.0)     #  25 C nominal
         T.set_scalar(f"{pfx}_resistance_3", 390.0)       # 120 C nominal
 
-    # TPS: closed ~0.5 V, WOT ~4.5 V (auto-calibrated by ECU)
-    T.set_scalar("tpsMin", 0.5)
-    T.set_scalar("tpsMax", 4.5)
+    # TPS: 0.97 V = closed (measured idle), 4.02 V = WOT (measured full throttle)
+    T.set_scalar("tpsMin", 0.97)
+    T.set_scalar("tpsMax", 4.02)
+    # No secondary TPS: board default wires tps1_2 to AUX1 (PB0), which reads
+    # 0 V and calculates ~100% — causing the redundant sensor to flag an error
+    # and zero out TPSValue. Disable it explicitly.
+    T.set_bits("tps1_2AdcChannel", "NONE")
+    T.set_scalar("tps1SecondaryMin", 0.0)
+    T.set_scalar("tps1SecondaryMax", 0.0)
     # Cable throttle: no accelerator-pedal position sensor. The base tune wires
     # PPS1/PPS2 to D6/C4, which with etbFunctions cleared triggers "A pedal
     # position sensor was configured, but no electronic throttles are configured."
@@ -530,8 +536,12 @@ def main():
     T.set_array("cltIdleRpm",
                 [1400, 1400, 1350, 1300, 1250, 1200, 1150, 1100, 1050, 1000,
                  950, 900, 850, 800, 780, 760])
-    # IAC stepper: driven by the uAEFI's two onboard H-bridges (A1/A5 = DC1,
-    # A2/A6 = DC2), not step/dir pins. RZ7899 drivers invert.
+    # IAC stepper: driven by the uAEFI's two onboard TLE9201 H-bridges.
+    # mega-uaefi.cpp setupTLE9201IncludingStepper maps:
+    #   stepperDcIo[0] = {SEN=PC9, DIR=PB15, DIS=PA10}  (motor A)
+    #   stepperDcIo[1] = {SEN=PC7, DIR=PC8,  DIS=PB14}  (motor B)
+    # TLE9201 inverts the effective coil direction relative to the firmware's
+    # DcMotor polarity convention, so stepperDcInvertedPins must be yes.
     T.set_bits("useStepperIdle", "yes")
     T.set_bits("useHbridgesToDriveIdleStepper", "yes")
     T.set_bits("stepperDcInvertedPins", "yes")
