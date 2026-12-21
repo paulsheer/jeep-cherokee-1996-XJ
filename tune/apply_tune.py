@@ -262,6 +262,13 @@ def main():
     T.set_bits("triggerInputPins2", "C5 CAM 1 / HALL1")  # CKP (crank) = secondary
     T.set_bits("camInputs1", "NONE")                     # cam is on the primary trigger input
     T.set_bits("camInputs2", "NONE")                     # single cam sensor only
+    # Both CKP and CMP are Hall-effect sensors → rising edge is tooth-arriving.
+    # The decoder uses SyncEdge::RiseOnly so primary must trigger on rising.
+    T.set_bits("invertPrimaryTriggerSignal", "Rising")
+    T.set_bits("invertSecondaryTriggerSignal", "Rising")
+    # All known XJ 4.0L / 18-2-2-2 reference tunes use -8 deg. Verify with a
+    # timing light if the engine is modified or the sensor position is changed.
+    T.set_scalar("globalTriggerAngleOffset", -8.0)
 
     # ================= INJECTION =================
     # Mopar 53030778 (23.2 lb/hr @ 49 psi) = 243.6 cc/min, rated at fuelReferencePressure
