@@ -249,7 +249,7 @@ Each H-bridge drives one of the two stepper windings (one coil); the polarity ac
 |---|---|---|
 | `useStepperIdle` | `yes` | Enable stepper idle control. |
 | `useHbridgesToDriveIdleStepper` | `yes` | Route the stepper to the two onboard H-bridges (DC1/DC2) instead of step/dir pins. This firmware has **no separate "function" setting** for the stepper H-bridges — this flag alone is the switch. (The `stepperDcIo1/2` driver pins are already at the correct uAEFI board defaults: PC9/PB15/PA10 and PC7/PC8/PB14.) |
-| `stepperDcInvertedPins` | `yes` | The uAEFI's RZ7899 H-bridge drivers invert. If the motor steps the wrong way, toggle this (or swap one winding's pair). |
+| `stepperDcInvertedPins` | `no` | The uAEFI uses TLE9201SG H-bridge drivers, which do not invert. All known working XJ uAEFI tunes use `no`. |
 | `idle_stepperStepPin` / `idle_stepperDirectionPin` | `NONE` (unchanged) | Not used in H-bridge mode. |
 
 ### Wiring — uAEFI H-bridges → Jeep IAC circuits → Jeep PCM cavities
@@ -258,16 +258,22 @@ The IAC motor connector is **C120** (black, on the throttle body). The stock har
 
 | uAEFI pin | Jeep circuit (gauge/color) | IAC driver | Jeep PCM cavity (C100) | C120 pin |
 |---|---|---|---|---|
-| A1 (HB1−) | K39 18GY/RD | No. 1 | A19 | D / 4 |
-| A5 (HB1+) | K60 18YL/BK | No. 2 | A10 | C / 3 |
-| A2 (HB2−) | K40 18BR/WT | No. 3 | A11 | B / 2 |
-| A6 (HB2+) | K59 18VT/BK | No. 4 | A20 | A / 1 |
+| A1 (DC1−) | K40 18BR/WT | No. 3 | A11 | B / 2 |
+| A5 (DC1+) | K60 18YL/BK | No. 2 | A10 | C / 3 |
+| A2 (DC2−) | K39 18GY/RD | No. 1 | A19 | D / 4 |
+| A6 (DC2+) | K59 18VT/BK | No. 4 | A20 | A / 1 |
 
-Coil grouping: **H-bridge 1 = coil 1 = No.1 (K39) + No.2 (K60)**; **H-bridge 2 = coil 2 = No.3 (K40) + No.4 (K59)**.
+Coil grouping: **DC1 = coil A = No.3 (K40) + No.2 (K60)**; **DC2 = coil B = No.1 (K39) + No.4 (K59)**.
 
 ### Before wiring — confirm the windings with an ohmmeter
 
-The FSM does not label which two of the four IAC wires share a winding. With the motor connector unplugged, measure resistance across the four pins: each winding reads a low resistance (typically ~40–80 Ω for a GM-type stepper) across its two ends and open circuit to the other winding. Wire the two low-resistance pairs as coil 1 and coil 2 above. Polarity *within* a winding only affects step direction — if the motor runs backwards, swap that winding's two wires or set `stepperDcInvertedPins`.
+With the motor unplugged, measure across the uAEFI A-connector pins. Verified measurements on this vehicle:
+
+- **A1 ↔ A5 = ~50 Ω** (coil A, DC1)
+- **A2 ↔ A6 = ~50 Ω** (coil B, DC2)
+- All cross-pairs (A1↔A2, A1↔A6, A5↔A2, A5↔A6) = ∞
+
+Polarity *within* a coil only affects step direction — if the motor runs backwards, swap that coil's two wires.
 
 ---
 

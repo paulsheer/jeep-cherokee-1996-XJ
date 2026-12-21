@@ -153,9 +153,13 @@ Fuel pump module (C307): 1=A241 14DG/RD (+), 2=K4 18BK/LB (sensor gnd), 3=G4 20D
 | C100 A6 | (unprinted) | P/N switch sense |
 | C100 A7 | K19 18GY | Ignition coil driver |
 | C100 A8 | K24 18GY/BK | CKP signal |
+| C100 A10 | K60 18YL/BK | IAC stepper DC1+ → uAEFI A5 |
+| C100 A11 | K40 18BR/WT | IAC stepper DC1− → uAEFI A1 |
 | C100 A15 | K21 16BK/RD | IAT |
 | C100 A17 | K6 20VT/WT | 5V supply (CKP/CMP/MAP/TPS) |
 | C100 A18 | K44 18TN/YL | CMP signal |
+| C100 A19 | K39 18GY/RD | IAC stepper DC2− → uAEFI A2 |
+| C100 A20 | K59 18VT/BK | IAC stepper DC2+ → uAEFI A6 |
 | C100 A22 | A14 14RD | Fused B+ (keep-alive) |
 | C100 A23 | K22 18OR/DB | TPS |
 | C100 A24 | K41 18BK/DG | Upstream O2 |

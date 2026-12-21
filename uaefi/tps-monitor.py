@@ -26,8 +26,8 @@ TS_GET_TEXT = ord('G')  # drain the ECU's text log queue
 TS_RESPONSE_OK = 0
 
 # The TPS is read via the 'adc' console command. For uAEFI board rev F,
-# pin D13 maps to ADC channel 4. Use --channel to override.
-TPS_ADC_CHANNEL = 4  # D13 → EFI_ADC_4
+# pin D13 maps to ADC channel 5 (not 4; ADC_4 is an internal reference).
+TPS_ADC_CHANNEL = 5  # D13 → EFI_ADC_5
 
 def ts_packet(command: bytes) -> bytes:
     """Frame a host->ECU packet: [len_hi len_lo][command...][crc32_be]."""
@@ -121,10 +121,12 @@ def main() -> int:
                    help="CSV file to append TPS samples to (optional)")
     p.add_argument("--debug", action="store_true",
                    help="print raw response text for debugging")
+    p.add_argument("--raw", action="store_true",
+                   help="display raw ADC values instead of TPS percentage")
     args = p.parse_args()
 
     try:
-        sys.stdout.reconfigure(line_buffering=True)
+        sys.stdout.reconfigure(write_through=True)
     except (AttributeError, ValueError):
         pass
 
@@ -140,14 +142,16 @@ def main() -> int:
             out = open(args.output, "a")
             # Write CSV header if file is empty
             if out.tell() == 0:
-                out.write("timestamp,voltage,tps_percent\n")
+                header = "timestamp,voltage\n" if args.raw else "timestamp,voltage,tps_percent\n"
+                out.write(header)
                 out.flush()
         except OSError as e:
             print(f"error: cannot open output file {args.output}: {e}", file=sys.stderr)
             ser.close()
             return 1
 
-    print(f"monitoring TPS on {args.port} channel {args.channel} "
+    mode = "raw ADC voltage" if args.raw else "TPS percentage"
+    print(f"monitoring TPS on {args.port} channel {args.channel} ({mode}) "
           f"every {args.interval}s (Ctrl-C to stop)")
 
     # Clear any boot-time backlog in the ECU text log
@@ -172,12 +176,19 @@ def main() -> int:
 
             ts = datetime.datetime.now().isoformat(timespec="milliseconds")
             if voltage is not None:
-                tps_percent = voltage_to_tps_percent(voltage, args.tps_min, args.tps_max)
-                line = f"{ts}  {voltage:5.2f}V  TPS = {tps_percent:6.1f} %"
-                print(line)
-                if out:
-                    out.write(f"{ts},{voltage:.2f},{tps_percent:.1f}\n")
-                    out.flush()
+                if args.raw:
+                    line = f"{ts}  {voltage:5.2f}V"
+                    print(line)
+                    if out:
+                        out.write(f"{ts},{voltage:.2f}\n")
+                        out.flush()
+                else:
+                    tps_percent = voltage_to_tps_percent(voltage, args.tps_min, args.tps_max)
+                    line = f"{ts}  {voltage:5.2f}V  TPS = {tps_percent:6.1f} %"
+                    print(line)
+                    if out:
+                        out.write(f"{ts},{voltage:.2f},{tps_percent:.1f}\n")
+                        out.flush()
             else:
                 print(f"{ts}  (ADC value not found in response; got {len(text)} chars)")
 
