@@ -316,14 +316,9 @@ def main():
     # WBO1 = RusEFI and the unused WBO2 = Disabled/Analog. afr_hwChannel stays NONE.
     T.set_bits("enableAemXSeries", "yes")
     T.set_bits("canWbo1_type", "RusEFI")
-    # uAEFI's onboard WBO ships at hwidx=1 (prepend.txt restricts
-    # canReWidebandHwIndex_enum to only "Idx 1"), so it natively transmits on
-    # the ID2 pair (0x192/0x193 = 0x190 + 2*1). Listen there directly instead
-    # of using the remap feature - simpler, no periodic CAN chatter telling
-    # the WBO to shift its TX offset. If a future external CAN device needs
-    # Lambda1 on 0x190/0x191, switch to canWbo1_reHwidx = "Idx 1" +
-    # canWbo1_enableRemap = "yes" + reId back to "ID1 0x190/191".
-    T.set_bits("canWbo1_reId", "ID2 0x192/193")
+    # This board's onboard WBO transmits on 0x190/0x191 (confirmed by CAN
+    # sniff); listening on any other pair leaves AFR at zero.
+    T.set_bits("canWbo1_reId", "ID1 0x190/191")
     T.set_bits("canWbo2_type", "Disabled/Analog")
 
     # ================= CLOSED LOOP (STFT) =================
@@ -470,6 +465,7 @@ def main():
     # --- VE table ----------------------------------------------------------
     # WOT VE curve (breathing of the 4.0L: peak torque ~3000 rpm, VE ~95%)
     wot_ve = [85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 94, 93, 91, 89, 87]
+    ve_scale = 18.0 / 14.7     # measured / wanted AFR at warm idle
     ve = []
     for li, load in enumerate(load_bins):
         row = []
@@ -485,7 +481,7 @@ def main():
             # idle cell gets a touch more for stability
             if load <= 40 and rpm <= 1000:
                 v = max(v, 30.0)
-            row.append(round(v, 1))
+            row.append(round(v * ve_scale, 1))
         ve.append(row)
     T.set_table("veTable", ve)
 
@@ -543,6 +539,10 @@ def main():
     T.set_array("cltIdleRpm",
                 [1400, 1400, 1350, 1300, 1250, 1200, 1150, 1100, 1050, 1000,
                  950, 900, 850, 800, 780, 760])
+    # Running IAC position (%) vs CLT, same in both RPM rows; half the
+    # firmware defaults, which idled the warm engine at ~2000 rpm.
+    T.set_array("cltIdleCorrBins", [-40, -10, 10, 40, 60, 90, 110, 140])
+    T.set_table("cltIdleCorrTable", [[37, 35, 35, 32, 30, 27, 27, 25]] * 2)
     # IAC stepper: driven by the uAEFI's two onboard TLE9201 H-bridges.
     # mega-uaefi.cpp setupTLE9201IncludingStepper maps:
     #   stepperDcIo[0] = {SEN=PC9, DIR=PB15, DIS=PA10}  (motor A)
